@@ -8,7 +8,7 @@ script = ExtResource("1_cm6xu")
 item_id = 2012
 item_name = "나는 포도 도둑"
 item_option = "포도 씨앗 + 10개
-포도 수확시간 증가 + 100%"
+포도 성장시간 증가 + 40%"
 discription = "포도돋도둗두"
 icon = ExtResource("1_iux36")
 rarity = 1

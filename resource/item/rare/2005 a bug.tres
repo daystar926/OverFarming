@@ -7,7 +7,7 @@
 script = ExtResource("1_mt2rj")
 item_id = 2005
 item_name = "쌀벌레 한마리"
-item_option = "쌀 수확시간 가속 + 70%
+item_option = "쌀 성장시간 가속 + 60%
 쌀 가격 - 25%
 쌀 씨앗 + 2개"
 discription = "재빠른 벌레 한마리"

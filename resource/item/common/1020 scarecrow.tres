@@ -6,7 +6,7 @@
 script = ExtResource("1_item")
 item_id = 1020
 item_name = "허수아비"
-item_option = "쌀, 밀, 호박 추가 수확 확률 + 30%"
+item_option = "쌀, 밀, 호박 추가 수확 확률 + 40%"
 discription = "새들이 무서워서 도망갔다. 덕분에 한 알 더!"
 rarity = 0
 metadata/_custom_type_script = "uid://tovn75rtg33v"

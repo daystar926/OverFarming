@@ -7,7 +7,7 @@
 script = ExtResource("1_jykg8")
 item_id = 3008
 item_name = "너무 많은 콩"
-item_option = "콩 추가 수확 + 3개
+item_option = "콩 추가 수확 + 2개
 콩 성장시간 가속 + 5초"
 discription = "콩으로 사막 만들기"
 icon = ExtResource("1_if4c1")

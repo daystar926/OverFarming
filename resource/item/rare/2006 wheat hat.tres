@@ -7,7 +7,7 @@
 script = ExtResource("1_734lu")
 item_id = 2006
 item_name = "밀짚모자"
-item_option = "밀 가격 + 100%"
+item_option = "밀 가격 + 150%"
 discription = "농부는 이거 써줘야지!"
 icon = ExtResource("1_6y2tc")
 rarity = 1

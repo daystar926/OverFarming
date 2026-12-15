@@ -6,7 +6,7 @@
 script = ExtResource("1_item")
 item_id = 4002
 item_name = "왕관 쓴 호박"
-item_option = "호박 가격 + 2000%
+item_option = "호박 가격 + 900%
 호박 외 작물 씨앗 - 1개"
 discription = "짐이 곧 밭이니라"
 rarity = 3

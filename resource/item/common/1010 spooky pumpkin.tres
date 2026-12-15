@@ -7,7 +7,7 @@
 script = ExtResource("2_x20i2")
 item_id = 1010
 item_name = "으스스한 호박"
-item_option = "호박 가격 + 15 G
+item_option = "호박 가격 + 8 G
 호박 씨앗 + 1개"
 discription = "이제 키다리 아저씨들이 안쫓아와"
 icon = ExtResource("1_m8vth")

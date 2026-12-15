@@ -7,8 +7,8 @@
 script = ExtResource("2_tk7eq")
 item_id = 2002
 item_name = "갈대 피리"
-item_option = "쌀 수확시간 가속 + 25%
-밀 수확시간 가속 + 25%"
+item_option = "쌀 성장시간 가속 + 40%
+밀 성장시간 가속 + 40%"
 discription = "피릴릴리 피릴리~"
 icon = ExtResource("1_h8pjg")
 rarity = 1

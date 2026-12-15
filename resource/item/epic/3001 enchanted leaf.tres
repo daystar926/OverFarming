@@ -7,7 +7,7 @@
 script = ExtResource("1_pr80y")
 item_id = 3001
 item_name = "마법이 깃든 잎"
-item_option = "전체 작물 추가 수확 + 1개
+item_option = "전체 작물 추가 수확 확률 + 60%
 아이템 보상 희귀도 Lv + 1"
 discription = "푸른 빛이 나는데.. 방사능..?"
 icon = ExtResource("1_05cvh")

@@ -7,7 +7,7 @@
 script = ExtResource("1_k6au7")
 item_id = 1014
 item_name = "식물 영양제"
-item_option = "전체 작물 가격 + 50%"
+item_option = "전체 작물 가격 + 15%"
 discription = "우왁! 무거워졌어!"
 icon = ExtResource("1_8f2bs")
 metadata/_custom_type_script = "uid://tovn75rtg33v"

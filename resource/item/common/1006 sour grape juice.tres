@@ -7,7 +7,7 @@
 script = ExtResource("2_on6gd")
 item_id = 1006
 item_name = "시큼한 포도즙"
-item_option = "포도 성장시간 가속 + 10%
+item_option = "포도 성장시간 가속 + 30%
 포도 씨앗 + 1개"
 discription = "이거 술 아니야?"
 icon = ExtResource("1_mduew")

@@ -8,7 +8,7 @@ script = ExtResource("1_oxrqv")
 item_id = 3006
 item_name = "갑옷입은 양파"
 item_option = "양파 가격 + 1000%
-양파 성장시간 증가 + 300%"
+양파 성장시간 증가 + 150%"
 discription = "양파가 너무 딱딱해.."
 icon = ExtResource("1_otgu1")
 rarity = 2

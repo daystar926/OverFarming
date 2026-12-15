@@ -6,7 +6,7 @@
 script = ExtResource("1_item")
 item_id = 1024
 item_name = "양파링"
-item_option = "양파 가격 + 6 G
+item_option = "양파 가격 + 4 G
 양파 씨앗 + 1개"
 discription = "동그랗게 썰었더니 더 비싸졌다"
 rarity = 0

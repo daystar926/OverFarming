@@ -7,7 +7,7 @@
 script = ExtResource("1_eggyh")
 item_id = 3005
 item_name = "포도알 부자"
-item_option = "포도 추가 수확 + 7개
+item_option = "포도 추가 수확 + 5개
 포도 가격 - 30%"
 discription = "발에 치이는게 포도알이야"
 icon = ExtResource("1_lf70t")

@@ -7,7 +7,7 @@
 script = ExtResource("2_3h6lk")
 item_id = 1007
 item_name = "씁쓸한 양파즙"
-item_option = "양파 성장시간 가속 + 20%
+item_option = "양파 성장시간 가속 + 30%
 양파 씨앗 + 1개"
 discription = "으엑 맛없어"
 icon = ExtResource("1_ncu4b")

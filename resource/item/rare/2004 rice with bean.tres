@@ -7,10 +7,10 @@
 script = ExtResource("1_yqomi")
 item_id = 2004
 item_name = "콩밥"
-item_option = "쌀 가격 + 30%
-쌀 수확시간 가속 + 10초
-콩 가격 + 10%
-콩 수확시간 가속 + 5초"
+item_option = "쌀 가격 + 50%
+쌀 성장시간 가속 + 10초
+콩 가격 + 50%
+콩 성장시간 가속 + 5초"
 discription = "콩밥 먹고 싶어? 응.."
 icon = ExtResource("1_2fmrd")
 rarity = 1

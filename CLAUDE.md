@@ -17,7 +17,9 @@ Godot 4.7 (GDScript, Forward Plus) 2D 농사 로그라이트. 작업 브랜치�
 ## 구조
 - `script/global.gd` (자동 로드 `Global`): 모든 스탯·골드·라운드·아이템 효과. 작물 약어: `gt` 수확시간, `bgt` 성장시간, `fa` 가격, `sa` 모종 수, `da` 추가 수확
 - 골드를 바꿀 때는 `Global.add_gold()` / `Global.spend_gold()`만 쓴다 (UI 갱신 신호 `gold_changed`)
-- 아이템: `resource/item/<희귀도>/*.tres` + `resource/item/item_list.gd`(`ItemRegistry.ALL`)에 등록 + `Global.apply_item`의 `match`에 효과
+- 아이템: `resource/item/<희귀도>/*.tres` + `resource/item/item_list.gd`(`ItemRegistry.ALL`)에 등록 + `Global.apply_item`의 `match`에 효과 (해제 `_remove_*_item`도 같이)
+  - % 효과는 `_pct_apply`(배율에 곱함). 성장시간은 `_time_pct` / `_time_sec` (포도·옥수수·콩·토마토는 다시 자라는 시간까지)
+  - 수치 기준은 `docs/design/item_balance.md`, 확인은 `python3 tools/balance_sim.py` (`--items`: 아이템별 작물 수입 배수)
 - 장면 흐름: `main lobby.tscn` → `game_prepare_scene.tscn` → `main_game.tscn` (밤마다 `round_check_scene` → `reward_scene`)
 - 인게임 UI: `scene/major scene/ui_layer.gd`, 밭: `scene/major scene/field.gd`, 캐릭터: `script/scene script/main_character.gd`
 - 입력은 프로젝트 설정 입력 맵의 액션을 쓴다: `plant`(우클릭/R2), `harvest`(좌클릭/L2/Space), `remove_plant`(Q/Y), `skill`(Shift/패드 X, 스킬 트리 액티브), `slot_prev`/`slot_next`(L1/R1), `tab`, `escape`, `SPACEBAR`

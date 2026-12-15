@@ -7,7 +7,7 @@
 script = ExtResource("1_omhxc")
 item_id = 1011
 item_name = "토맛토마토"
-item_option = "토마토 성장시간 가속 + 20%
+item_option = "토마토 성장시간 가속 + 30%
 토마토 씨앗 + 1개"
 discription = "먹을 수 있다 vs 없다"
 icon = ExtResource("1_2q77p")

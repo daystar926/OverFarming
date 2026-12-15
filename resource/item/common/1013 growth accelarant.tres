@@ -7,7 +7,7 @@
 script = ExtResource("1_a1mud")
 item_id = 1013
 item_name = "성장 가속제"
-item_option = "전체 작물 수확시간 가속 + 20%"
+item_option = "전체 작물 성장시간 가속 + 15%"
 discription = "나도 마셔볼까..?"
 icon = ExtResource("1_tdq70")
 metadata/_custom_type_script = "uid://tovn75rtg33v"

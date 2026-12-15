@@ -8,7 +8,7 @@ script = ExtResource("1_8wjyh")
 item_id = 2011
 item_name = "까도 까도 양파"
 item_option = "양파 씨앗 + 6개
-양파 외 작물 가격 - 30%"
+양파 외 작물 가격 - 15%"
 discription = "눈이 너무 매워.."
 icon = ExtResource("1_0mh21")
 rarity = 1

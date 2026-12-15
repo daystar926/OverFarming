@@ -7,8 +7,8 @@
 script = ExtResource("1_btfcf")
 item_id = 2013
 item_name = "옥수수를 심어"
-item_option = "옥수수 씨앗 + 4개
-옥수수 성장시간 가속 + 50%"
+item_option = "옥수수 씨앗 + 3개
+옥수수 성장시간 가속 + 30%"
 discription = "일단 심어. 얼른 자라."
 icon = ExtResource("1_ff3l5")
 rarity = 1

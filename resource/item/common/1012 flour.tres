@@ -7,7 +7,7 @@
 script = ExtResource("1_5vsl1")
 item_id = 1012
 item_name = "밀가루"
-item_option = "밀 가격 + 10 G
+item_option = "밀 가격 + 4 G
 밀 씨앗 + 1개"
 discription = "난 이미 중독됐어.."
 icon = ExtResource("1_i6fav")

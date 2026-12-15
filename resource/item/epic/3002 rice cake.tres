@@ -7,8 +7,8 @@
 script = ExtResource("1_x1vah")
 item_id = 3002
 item_name = "떡케이크"
-item_option = "쌀 씨앗 + 3개
-쌀 가격 + 300%"
+item_option = "쌀 씨앗 + 2개
+쌀 가격 + 200%"
 discription = "다 먹으면 살이 찌겠지..?"
 icon = ExtResource("1_6qjg7")
 rarity = 2

@@ -8,7 +8,7 @@ script = ExtResource("1_njexq")
 item_id = 2009
 item_name = "쌀 가마니"
 item_option = "쌀 씨앗 + 2개
-쌀 가격 + 200%"
+쌀 가격 + 100%"
 discription = "이게 다 돈이라고!"
 icon = ExtResource("1_2tend")
 rarity = 1

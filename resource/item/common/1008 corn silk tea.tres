@@ -7,7 +7,7 @@
 script = ExtResource("2_7nurm")
 item_id = 1008
 item_name = "옥수수 수염차"
-item_option = "옥수수 가격 + 5 G
+item_option = "옥수수 가격 + 3 G
 옥수수 씨앗 + 1개"
 discription = "음~ 진한 수염 향기"
 icon = ExtResource("1_nqr50")

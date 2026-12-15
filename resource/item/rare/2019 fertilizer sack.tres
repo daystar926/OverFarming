@@ -6,7 +6,7 @@
 script = ExtResource("1_item")
 item_id = 2019
 item_name = "비료 포대"
-item_option = "전체 작물 가격 + 30%
+item_option = "전체 작물 가격 + 40%
 이동속도 - 50"
 discription = "무겁다... 그래도 작물이 좋아한다"
 rarity = 1

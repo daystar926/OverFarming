@@ -7,7 +7,7 @@
 script = ExtResource("1_7psmo")
 item_id = 2018
 item_name = "행운의 삽"
-item_option = "전체 작물 추가 수확 확률 + 50%"
+item_option = "전체 작물 추가 수확 확률 + 30%"
 discription = "운이 좋아지는 기분을 알아?"
 icon = ExtResource("1_003e7")
 rarity = 1

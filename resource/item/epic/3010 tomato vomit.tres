@@ -7,7 +7,7 @@
 script = ExtResource("1_dayrj")
 item_id = 3010
 item_name = "토 맛 토마토"
-item_option = "토마토 수확시간 가속 + 60%
+item_option = "토마토 성장시간 가속 + 30%
 토마토 추가 수확 + 2개"
 discription = "이건 또 뭐야!"
 icon = ExtResource("1_fv83e")

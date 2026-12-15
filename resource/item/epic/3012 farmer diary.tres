@@ -6,7 +6,8 @@
 script = ExtResource("1_item")
 item_id = 3012
 item_name = "농부의 일기장"
-item_option = "모든 작물 씨앗 + 1개"
+item_option = "모든 작물 씨앗 + 1개
+전체 작물 가격 + 10%"
 discription = "오늘도 씨앗을 아껴 두었다. 내일의 나를 위해"
 rarity = 2
 metadata/_custom_type_script = "uid://tovn75rtg33v"

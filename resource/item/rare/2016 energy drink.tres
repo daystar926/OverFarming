@@ -7,7 +7,7 @@
 script = ExtResource("1_gncyw")
 item_id = 2016
 item_name = "에너지드링크"
-item_option = "전체 작물 가격 + 50%"
+item_option = "전체 작물 가격 + 30%"
 discription = "형님 저 흥부인데요!"
 icon = ExtResource("1_lsa1s")
 rarity = 1

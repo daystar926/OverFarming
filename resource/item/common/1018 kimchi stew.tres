@@ -7,7 +7,7 @@
 script = ExtResource("1_hgnmg")
 item_id = 1018
 item_name = "김치찌개"
-item_option = "양배추 수확시간 가속 + 20%"
+item_option = "양배추 성장시간 가속 + 45%"
 discription = "매콤한 김치찌개를 한 입 크으~"
 icon = ExtResource("1_qyfi1")
 metadata/_custom_type_script = "uid://tovn75rtg33v"

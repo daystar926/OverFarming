@@ -7,8 +7,8 @@
 script = ExtResource("1_xykyd")
 item_id = 3004
 item_name = "김치"
-item_option = "양배추 수확시간 가속 + 60%
-양배추 가격 + 300%"
+item_option = "양배추 성장시간 가속 + 30%
+양배추 가격 + 200%"
 discription = "양배추로 하는 김치..?"
 icon = ExtResource("1_tj6uo")
 rarity = 2

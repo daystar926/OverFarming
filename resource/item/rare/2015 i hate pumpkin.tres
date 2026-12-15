@@ -7,7 +7,7 @@
 script = ExtResource("1_47410")
 item_id = 2015
 item_name = "호박은 맛없어"
-item_option = "호박 씨앗 + 3개
+item_option = "호박 씨앗 + 2개
 호박 추가 수확 + 1개"
 discription = "맛없는 주제에 건강에는 좋대.."
 icon = ExtResource("1_k4y3c")

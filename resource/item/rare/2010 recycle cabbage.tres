@@ -8,7 +8,7 @@ script = ExtResource("1_nmpl1")
 item_id = 2010
 item_name = "재활용 양배추"
 item_option = "양배추 씨앗 + 3개
-양배추 수확시간 가속 + 50%"
+양배추 성장시간 가속 + 30%"
 discription = "양배추는 씻어서 먹어도 돼."
 icon = ExtResource("1_7rays")
 rarity = 1
