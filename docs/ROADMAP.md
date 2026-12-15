@@ -46,6 +46,7 @@
   - 가격은 봉투를 눌러 연 팝업 안(봉투 밑 동전 + 가격)에서만 보임. 못 사면 빨간 글씨, 구매 시도하면 가격 칸이 흔들림. 바깥 가격 줄은 숨김
   - 라운드별 가격: `Global.get_envelope_price` = 그날 목표 × `ENVELOPE_PRICE_RATIO`(0.3/0.5/0.9) 반올림. 특정 라운드만 직접 정하려면 `ENVELOPE_PRICE_OVERRIDE`에 `{난이도: {라운드: [1장, 3장, 5장]}}`
 - [x] 카드 글 넘침: 칸을 넘는 카드만 글자를 줄임 (`UIFactory.fit_label`, 보상 카드·인벤토리 상세 칸). 원래 넘치던 10장 고침
+- [x] 라운드 클리어 효과음(`boo.mp3`)이 너무 커서 -10dB (`AudioManager.SFX_VOLUME_OFFSET`, 파일은 그대로)
 - [x] 버섯가죽 가방(시작 아이템): 모든 모종 +1 (`Global.apply_start_item`). 효과 글은 준비 화면 가운데 아래 패널(`skin effect panel`)에 표시, 글은 `Global.start_item_effect`
 - [x] 설정·난이도 창 열기/닫기 연출을 보상 화면 패턴(배경 0→0.8, scale 0→1 QUART)으로 통일 (`UIFactory.popup_in/out`)
 - [x] 준비 화면에서 패드 A 버튼이 안 먹던 문제 수정 (`_unhandled_key_input` → `_unhandled_input`)

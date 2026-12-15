@@ -4,6 +4,10 @@ extends Node
 const FADE_TIME: float = 1.0
 const SILENT_DB: float = -40.0
 const SFX_DB: float = 0.0
+## 효과음별 음량 보정(dB). 음수면 작게. 파일 자체가 너무 큰 소리만 여기서 줄인다
+const SFX_VOLUME_OFFSET: Dictionary = {
+	"boo": -10.0, # 라운드 클리어 효과음. 다른 효과음보다 10dB 정도 커서 줄임
+}
 # 키 → 리소스 경로
 var bgm_library: Dictionary = {
 	"main": "res://Assets/sound/BGM/main menu bgm.mp3",
@@ -98,7 +102,7 @@ func play_sfx(key: String, pitch_variation: float = 0.0) -> void:
 		return
 
 	player.stream = _get_stream(sfx_library[key])
-	player.volume_db = SFX_DB
+	player.volume_db = SFX_DB + float(SFX_VOLUME_OFFSET.get(key, 0.0))
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 
