@@ -342,6 +342,13 @@ font_color = Color(0.9764706, 0.98039216, 0.88235295, 1)
 outline_size = 30
 outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
 
+[sub_resource type="LabelSettings" id="LabelSettings_effect"]
+font = ExtResource("14_61xg0")
+font_size = 40
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 16
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
 [node name="game prepare scene" type="Control" unique_id=1108718539]
 layout_mode = 3
 anchors_preset = 15
@@ -884,6 +891,49 @@ grow_vertical = 2
 pivot_offset = Vector2(617, 125)
 text = "적용"
 label_settings = SubResource("LabelSettings_rjg7o")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="skin effect panel" type="Control" parent="CanvasLayer/skin change con"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -124.0
+offset_right = 400.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(1e-05, 1e-05)
+pivot_offset = Vector2(400, 48)
+mouse_filter = 2
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CanvasLayer/skin change con/skin effect panel"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 12.0
+scale = Vector2(8, 8)
+mouse_filter = 2
+texture = ExtResource("13_rjg7o")
+patch_margin_left = 4
+patch_margin_top = 4
+patch_margin_right = 4
+patch_margin_bottom = 4
+
+[node name="skin effect label" type="Label" parent="CanvasLayer/skin change con/skin effect panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "효과 없음"
+label_settings = SubResource("LabelSettings_effect")
 horizontal_alignment = 1
 vertical_alignment = 1
 

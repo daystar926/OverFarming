@@ -13,6 +13,8 @@ extends Control
 @onready var skin_name_label: Label = $"CanvasLayer/skin change con/skin name label"
 
 @onready var skin_apply_button: TextureButton = $"CanvasLayer/skin change con/skin apply button"
+@onready var skin_effect_panel: Control = $"CanvasLayer/skin change con/skin effect panel"
+@onready var skin_effect_label: Label = $"CanvasLayer/skin change con/skin effect panel/skin effect label"
 
 var ui_selected = 0 # 0은 아무것도 아님, 1은 도감, 2는 기본 아이템, 3은 게임 시작
 
@@ -48,6 +50,7 @@ func open_difficulty_panel() -> void:
 	$CanvasLayer.add_child(difficulty_panel)
 
 func skin_change_mod():
+	skin_name_change()
 	Global.skin_change()
 	tuto_label_hide()
 	var tween = create_tween()
@@ -61,6 +64,9 @@ func skin_change_mod():
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_QUART)
 	tween.parallel().tween_property(skin_apply_button, "scale", Vector2(1,1) , 0.5)\
+		.set_ease(Tween.EASE_OUT)\
+		.set_trans(Tween.TRANS_QUART)
+	tween.parallel().tween_property(skin_effect_panel, "scale", Vector2(1,1) , 0.5)\
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_QUART)
 	tween.parallel().tween_callback(func():
@@ -84,6 +90,9 @@ func skin_change_mod_exit():
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_QUART)
 	tween.parallel().tween_property(skin_apply_button, "scale", Vector2(0,0)  , 0.5)\
+		.set_ease(Tween.EASE_OUT)\
+		.set_trans(Tween.TRANS_QUART)
+	tween.parallel().tween_property(skin_effect_panel, "scale", Vector2(0,0)  , 0.5)\
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_QUART)
 
@@ -190,6 +199,7 @@ func _on_skin_right_button_pressed() -> void:
 
 func skin_name_change():
 	skin_name_label.text = str(Global.start_item_name[Global.start_item])
+	skin_effect_label.text = str(Global.start_item_effect.get(Global.start_item, ""))
 
 func _on_skin_apply_button_pressed() -> void:
 	Global.tween_ddiyong($"CanvasLayer/skin change con/skin apply button")

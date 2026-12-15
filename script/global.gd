@@ -1594,7 +1594,13 @@ var start_item_list: Dictionary = {
 
 var start_item_name: Dictionary = {
 	1: "아이템 없음",
-	2: "버섯가죽 가방 (모든 모종 +1)",
+	2: "버섯가죽 가방",
+}
+
+## 준비 화면 가운데 아래 패널에 보이는 효과 글. 실제 효과는 apply_start_item()
+var start_item_effect: Dictionary = {
+	1: "효과 없음",
+	2: "모든 모종 +1",
 }
 var start_item = 1
 signal start_item_change_signal
