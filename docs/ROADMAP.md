@@ -51,6 +51,18 @@
 - [x] 버섯가죽 가방(시작 아이템): 모든 모종 +1 (`Global.apply_start_item`). 효과 글은 준비 화면 가운데 아래 패널(`skin effect panel`)에 표시, 글은 `Global.start_item_effect`
 - [x] 설정·난이도 창 열기/닫기 연출을 보상 화면 패턴(배경 0→0.8, scale 0→1 QUART)으로 통일 (`UIFactory.popup_in/out`)
 - [x] 준비 화면에서 패드 A 버튼이 안 먹던 문제 수정 (`_unhandled_key_input` → `_unhandled_input`)
+- [x] **크리스탈 스킬 트리 프로토타입** (F6, `docs/design/skill_tree.md` 4차 안 ✅)
+  - 데이터 `resource/skill/skill_list.gd` (55칸), 효과 `Global.apply_skill` + `has_skill`, 작물 효과 `script/plants/crop_skill.gd`, 밭 효과 `field.gd`, 창 `scene/skill_tree_panel.tscn`(`script/skill_tree_panel.gd`), 액티브 표시 `script/skill_hud.gd`, 허수아비 `script/scarecrow.gd`
+  - 여는 곳: **일시정지 메뉴 "특성"** (판 시작 뒤). 확정 뒤 다시 열어 남은 크리스탈로 더 찍기 가능
+  - 크리스탈 **예산형**: 게임 오버·올 클리어 때 도달한 일차만큼 쌓이고 안 줄어듦(`user://save.cfg`). 판마다 전부를 예산으로 찍음. 특성은 새 판마다 처음부터
+  - 액티브(단비, 시간 멈춰!) = 입력 액션 **`skill` (Shift / 패드 X)**. 그래서 **심기에서 Shift 를 뺌** (심기 = 우클릭 / R2)
+  - 시간 특성 기준: 하루(8~18시)가 실제 120초라 "첫 1분"이면 하루 절반 → **아침 = 8~10시, 해질녘 = 16~18시**로 정함
+- [x] **아이템 등장 확률** (F6-2, `docs/design/item_rarity.md` ✅): 레벨 = 1 + (일차-1)×난이도 step + 보너스, 3성·유니크 첫 등장일 잠금, 소수점 잘림 버그 수정 (`Global.get_reward_level`, `rarity_unlocked`)
+- [x] 버그: 시너지 표 세로 칸 수가 10으로 돼 있어(밭은 8×5) "단일 경작"이 절대 안 터지던 문제 → 5칸
+- [x] 버그: 호박이 한 프레임에 4단계를 건너뛰면 수확이 안 되던 문제 (4단계 이상이면 수확 가능)
+- [x] 버그: 수확·줍기 때 물리 오류("flushing queries") — 수확물 지연 추가, 판정 끄기 지연. 같은 프레임 두 번 수확 방지
+- [ ] 스킬 트리 밸런스 확인 (`tools/balance_sim.py` 에 특성 반영, 실제 플레이)
+- [ ] 스킬 트리 패드 조작 실기 확인 (십자키 이동은 Godot 기본 포커스 이동)
 - [ ] 보상 화면 "보유 시너지" 탭에 시너지 목록·레벨 표시
 - [ ] 시너지 수치 계산기 반영 (`tools/balance_sim.py`에 배치 모델)
 - [ ] 무한 모드와 난이도 3단계의 관계 🙋 (도전 클리어 후 무한? 아니면 무한 모드 폐지?)
@@ -91,13 +103,13 @@
   - ✅ 그 판에서 해금 조건을 만족한 캐릭터들 해금
   - ✅ 무한 모드 진행 선택 가능. 단 **처음 클리어한 회차에서는 무한 모드 진입 불가** (2회차 클리어부터)
   - 결과 화면: 플레이 시간(`Global.play_time`), 총 수확(`total_plants`), 총 골드(`total_gold`)
-- [ ] **F6. 크리스탈 스킬 트리** — 방향 ✅ 결정, 4차 초안(가운데서 6방향으로 퍼지는 트리, 2·4·5단 택1, 깊을수록 숙련 보너스, 비용 1/2/4/6/10, 한 판 최대 2방향, 확정 전엔 자유 변경·확정 후 고정, UI 시안) 🙋 확인 대기 (`docs/design/skill_tree.md`)
+- [x] **F6. 크리스탈 스킬 트리** — 4차 안 ✅, **프로토타입 구현됨** (가운데서 6방향, 2·4·5단 택1, 숙련 보너스, 비용 1/2/4/6/10, 한 판 최대 2방향, 확정 전 자유 변경·확정 후 고정, 예산형 크리스탈) (`docs/design/skill_tree.md`)
   - ✅ 런 시작 후, 보유 크리스탈로 RPG 스킬 트리처럼 **그 런의** 특성을 찍는다
   - ✅ ~~되돌리면 절반 반환~~ → 확정 전엔 자유롭게 변경, **확정하면 고정·반환 없음**, 확정 안 하고 나가면 취소
   - ✅ 가운데에서 퍼지는 RPG식 트리, 택1 갈림길, 한 방향으로 깊게 갈수록 이득, 한 판 최대 2방향, 특성 종류 다양하게
   - ✅ 다양한 특성을 고를 수 있게
-- [ ] **F6-2. 아이템 등장 확률** 🙋 — 지금은 `reward_level` 시작값 10 고정이라 1일차부터 3성 이상이 보상 화면 53%. 일차·난이도별 레벨 + 등급 잠금 제안 (`docs/design/item_rarity.md`)
-- [ ] **F6-1. 저장** — 설정 + 최고 기록 + 해금 캐릭터 + 크리스탈 등 `user://save.cfg`(ConfigFile). F5/F6 기획 확정 후 저장 항목 확정
+- [x] **F6-2. 아이템 등장 확률** ✅ — 일차·난이도별 레벨 + 등급 잠금 구현 (`docs/design/item_rarity.md`)
+- [ ] **F6-1. 저장** — 설정 + 최고 기록 + 해금 캐릭터 + 크리스탈 등 `user://save.cfg`(ConfigFile). 지금 저장: 난이도 해금, **크리스탈**. 나머지는 F5 확정 후
 - [ ] **F7. 캐릭터(시작 아이템/스킨) 확장** — 현재 2종(`Global.start_item_list`). F5의 해금 캐릭터 목록이 확정되면 진행. 임시 스킨은 기존 SpriteFrames 복제 + 색 변조(modulate)
 
 ## 4. 게임패드 완성 (메뉴 조작)
@@ -136,3 +148,9 @@
 | 아이콘이 비어 있는 모든 아이템 (신규 15종 포함) | `Assets/images/item icons/ex tool 2.png` | `Global.PLACEHOLDER_ITEM_ICON` |
 | 시너지 카드 아이콘 11종 | 같은 임시 아이콘 | `Synergy.make_item` |
 | 시너지가 켜진 작물 표시 | 작물 색을 노랗게 (`field.gd` `SYNERGY_TINT`) | 반짝임 이펙트로 교체 예정 |
+| 스킬 트리 칸 아이콘 55개 | 기존 아이템·작물 아이콘 재사용 (`SkillList.NODES` 의 icon) | 특성별 전용 아이콘으로 교체 |
+| 팝콘 / 김치 / 거대 호박 / 황금 작물 | 원래 수확물에 색·크기만 바꿈 (`CropSkill.POPCORN` 등) | 전용 그림으로 교체 |
+| 잭의 콩나무 금화 | `Assets/images/UI icons/coin.png` | |
+| 허수아비 일꾼 | `Assets/images/item icons/ex tool 2.png` | 걷는 애니메이션 필요 |
+| 호박 마차 | 호박 수확물 그림이 굴러감 | 마차 그림 |
+

@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 
 	if is_fast_forwarding:
 		_advance_time(delta * fast_forward_speed)
-	elif time_passable:
+	elif time_passable and Global.skill_freeze_left <= 0.0:  # 시간 멈춰!(스킬 트리) 동안은 시계만 멈춤
 		_advance_time(delta)
 
 
@@ -98,6 +98,9 @@ func _recalculate_time() -> void:
 	var day = int(time / day_length_seconds)
 	var hour = int(current_day_minutes / MINUTES_PER_HOUR)
 	var minute = int(current_day_minutes % MINUTES_PER_HOUR)
+	# 스킬 트리 시간 특성(아침 이슬, 해질녘 스퍼트, 김장철)이 지금 시각을 씀
+	Global.clock_hour = hour
+	Global.clock_minute = minute
 
 	if hour >= 18:
 		if not is_nighttime_passed:

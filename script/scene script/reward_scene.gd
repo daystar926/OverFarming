@@ -44,9 +44,59 @@ var selectable = false
 
 var drawn_item_ids: Array = []
 func _ready() -> void:
+	_setup_skills()
 	inven_refresh()
 	crystal_changed()
 	spawn_tween()
+
+## ================= 스킬 트리 특성 (docs/design/skill_tree.md) =================
+var picks_left := 1          # 이번 밤에 고를 수 있는 아이템 수 (욕심쟁이 = 2)
+var free_envelope := false   # 단골 손님: 1장 봉투 1번 무료
+var coin_button: TextureButton = null
+
+func _setup_skills() -> void:
+	# 네잎클로버: 새로고침 +1 / 욕심쟁이: 2개 고르는 대신 새로고침 못 함
+	if Global.has_skill("l5b"):
+		picks_left = 2
+		reroll_chance = 0
+	else:
+		reroll_chance = 2 + Global.reroll_bonus
+	reroll_button_label.text = "새로고침 (" + str(reroll_chance) + ")"
+	free_envelope = Global.has_skill("p3")
+	# 보물 상자: 3일마다 카드 4장
+	if Global.has_skill("l4b") and Global.current_round % 3 == 0:
+		_add_fourth_slot()
+	# 행운의 동전: 동전 던지기 버튼 (안 해도 됨)
+	if Global.has_skill("l3"):
+		coin_button = UIFactory.button("동전 던지기", Vector2(360, 84), 34)
+		coin_button.position = Vector2(104, 222)  # 카드 위 왼쪽 빈자리
+		coin_button.pressed.connect(_on_coin_pressed)
+		add_child(coin_button)
+
+func _add_fourth_slot() -> void:
+	var s4 := Node2D.new()
+	s4.name = "slot 4"
+	s4.z_index = 10
+	add_child(s4)
+	move_child(s4, slot_3.get_index() + 1)
+	slots.append(s4)
+	slot_instances.append(null)
+	# 4장이 들어가게 카드를 조금 작게 (360×480 → ×0.82)
+	for i in slots.size():
+		slots[i].scale = Vector2(0.82, 0.82)
+		slots[i].position = Vector2(50 + 325 * i, 364)
+
+func _on_coin_pressed() -> void:
+	if coin_button.disabled:
+		return
+	var n := Global.skill_coin_flip()
+	coin_button.disabled = true
+	coin_button.modulate = Color(0.75, 0.75, 0.8)
+	var l: Label = coin_button.get_node("Label")
+	l.text = ("앞면! +%s G" if n >= 0 else "뒷면.. -%s G") % Global.format_with_commas(absi(n))
+	UIFactory.fit_label(l)
+	AudioManager.play_sfx("highlight" if n >= 0 else "button")
+	crystal_changed()
 
 func _process(delta: float) -> void:
 	pass
@@ -68,13 +118,15 @@ func crystal_changed():
 		# 팝업 안 가격: 못 사면 빨간 글씨
 		var price := envelope_price(i)
 		var label: Label = price_box(i).get_node("price label")
-		label.text = Global.format_with_commas(price) + " G"
+		label.text = "무료" if price == 0 else Global.format_with_commas(price) + " G"
 		label.modulate = Color.WHITE if Global.current_gold >= price else Color(1, 0.45, 0.45)
 
 # ================= 시너지 봉투 =================
 const ENVELOPE_CHOICES := [1, 3, 5]  # 봉투별 보기 개수 (n개 중 1개)
 
 func envelope_price(i: int) -> int:
+	if i == 0 and free_envelope:  # 단골 손님 (스킬 트리)
+		return 0
 	return Global.get_envelope_price(i)
 
 func price_box(i: int) -> Control:
@@ -103,6 +155,8 @@ func buy_envelope(i: int) -> void:
 			t.tween_property(box, "position:x", x + dx, 0.05)
 		return
 	Global.spend_gold(price)
+	if i == 0:
+		free_envelope = false
 	crystal_changed()
 	[synergy_1_hide_tween, synergy_2_hide_tween, synergy_3_hide_tween][i].call()
 	price_hide_tween(i)
@@ -140,56 +194,28 @@ func spawn_tween():
 	tween.tween_callback(func(): item_slot_setting())
 
 func item_slot_setting():
-	slot_instances = [null, null, null]
+	slot_instances = []
+	slot_instances.resize(slots.size())
 	drawn_item_ids.clear()
 	var tween = create_tween()
-	tween.tween_callback(func():item_slot_setting1())
-	tween.tween_interval(0.15)
-	tween.tween_callback(func():item_slot_setting2())
-	tween.tween_interval(0.15)
-	tween.tween_callback(func():item_slot_setting3())
+	for i in slots.size():
+		if i > 0:
+			tween.tween_interval(0.15)
+		tween.tween_callback(_fill_slot.bind(i))
 	tween.tween_callback(func():selectable = true)
 
 func item_slot_setting1() -> void:
-	for child in slot_1.get_children():
-		child.queue_free()
+	_fill_slot(0)
 
-	var slot_ins = preload("res://scene/item card.tscn").instantiate()
-	var item_id: int = get_random_item_id()
-	var item_data: ItemResource = Global.get_item_by_id(item_id)
-	print(item_data)
-	if item_data == null:
-		print("아이템 데이터를 찾을 수 없습니다: %d" % item_id)
-		return
-	
-	slots[0].add_child(slot_ins)
-	slot_ins.set_item(item_data)
-	slot_ins.slot_num = 0
-	slot_ins.selected.connect(_on_slot_selected)
-	slot_ins.disappeared.connect(grid_refresh)
-	slot_instances[0] = slot_ins
-	
 func item_slot_setting2() -> void:
-	for child in slot_2.get_children():
-		child.queue_free()
-
-	var slot_ins = preload("res://scene/item card.tscn").instantiate()
-	var item_id: int = get_random_item_id()
-	var item_data: ItemResource = Global.get_item_by_id(item_id)
-	print(item_data)
-	if item_data == null:
-		print("아이템 데이터를 찾을 수 없습니다: %d" % item_id)
-		return
-	
-	slots[1].add_child(slot_ins)
-	slot_ins.set_item(item_data)
-	slot_ins.slot_num = 1
-	slot_ins.selected.connect(_on_slot_selected)
-	slot_ins.disappeared.connect(grid_refresh)
-	slot_instances[1] = slot_ins
+	_fill_slot(1)
 
 func item_slot_setting3() -> void:
-	for child in slot_3.get_children():
+	_fill_slot(2)
+
+## 카드 칸 i 에 아이템 카드 하나 뽑아 넣기
+func _fill_slot(i: int) -> void:
+	for child in slots[i].get_children():
 		child.queue_free()
 
 	var slot_ins = preload("res://scene/item card.tscn").instantiate()
@@ -200,22 +226,37 @@ func item_slot_setting3() -> void:
 		print("아이템 데이터를 찾을 수 없습니다: %d" % item_id)
 		return
 	
-	slots[2].add_child(slot_ins)
+	slots[i].add_child(slot_ins)
 	slot_ins.set_item(item_data)
-	slot_ins.slot_num = 2
+	slot_ins.slot_num = i
 	slot_ins.selected.connect(_on_slot_selected)
-	slot_ins.disappeared.connect(grid_refresh)
-	slot_instances[2] = slot_ins
-	
+	slot_ins.disappeared.connect(_on_card_disappeared)
+	slot_instances[i] = slot_ins
+
+## 고른 카드가 날아간 뒤: 더 고를 수 있으면(욕심쟁이) 다시 고르기, 아니면 끝
+func _on_card_disappeared() -> void:
+	if picks_left > 0:
+		inven_refresh()
+		selectable = true
+		return
+	grid_refresh()
+
 func _on_slot_selected(slot_num: int) -> void:
 	if not selectable:
 		return
+	if slot_instances[slot_num] == null or slot_instances[slot_num].already_selected:
+		return
 	selectable = false
+	picks_left -= 1
+	# 욕심쟁이: 아직 더 고를 수 있으면 고른 카드만 가져가고 나머지는 남김
+	if picks_left > 0:
+		slot_instances[slot_num].play_selected()
+		return
 
 	for i in range(slot_instances.size()):
 		if i == slot_num:
 			slot_instances[i].play_selected()
-		else:
+		elif slot_instances[i]:
 			slot_instances[i].cancel_selection()
 
 const RARITY_WEIGHTS: Dictionary = {
@@ -266,7 +307,7 @@ var rarity_item_pool: Dictionary = {
 
 func get_random_item_id() -> int:
 	for attempt in range(30):
-		var rarity: int = _get_random_rarity(Global.reward_level)
+		var rarity: int = _get_random_rarity(Global.get_reward_level())
 		var item_id: int = _get_random_item_by_rarity(rarity)
 		if item_id != -1:
 			drawn_item_ids.append(item_id)
@@ -283,21 +324,24 @@ func get_random_item_id() -> int:
 
 
 func _get_random_rarity(reward_level: int) -> int:
-	var weights: Dictionary = RARITY_WEIGHTS.get(reward_level, RARITY_WEIGHTS[1])
+	var weights: Dictionary = RARITY_WEIGHTS.get(reward_level, RARITY_WEIGHTS[1]).duplicate()
+	# 난이도별 첫 등장일 전이면 3성/유니크 확률을 2성으로 옮긴다
+	for r in [3, 4]:
+		if not Global.rarity_unlocked(r):
+			weights[2] += weights[r]
+			weights[r] = 0.0
 
-	var total_weight: int = 0
+	# 소수점 확률이 잘리지 않도록 실수로 굴린다
+	var total_weight := 0.0
 	for weight in weights.values():
-		total_weight += weight
-
-	var roll: int = randi_range(1, total_weight)
-	var cumulative: int = 0
-
+		total_weight += float(weight)
+	var roll := randf() * total_weight
+	var cumulative := 0.0
 	for rarity in weights.keys():
-		cumulative += weights[rarity]
-		if roll <= cumulative:
+		cumulative += float(weights[rarity])
+		if roll < cumulative:
 			return rarity
-
-	return weights.keys()[0]
+	return 2
 
 
 func _get_random_item_by_rarity(rarity: int) -> int:
@@ -381,6 +425,10 @@ func exit_tween():
 	tween4.parallel().tween_property(slot_3, "position", Vector2(-600, 321), 0.3)\
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_CUBIC)
+	if slots.size() > 3:  # 보물 상자 4번째 칸
+		tween4.parallel().tween_property(slots[3], "position", Vector2(-400, 321), 0.3)\
+			.set_ease(Tween.EASE_OUT)\
+			.set_trans(Tween.TRANS_CUBIC)
 	var tween5 = create_tween()
 	tween5.tween_interval(0.4)
 	tween5.tween_property(skip_select_button, "position", Vector2(515, 1200), 0.3)\

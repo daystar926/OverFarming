@@ -25,6 +25,9 @@ func _ready() -> void:
 	# 클리어했을 때만 목표 금액을 납부 (실패 시 차감하면 음수가 됨). spend_gold가 왼쪽 아래 보유금액 표시도 갱신한다
 	if Global.round_clear:
 		Global.spend_gold(Global.get_clear_requirement(Global.current_round))
+		Global.skill_night_interest()  # 저금통·복리 (스킬 트리)
+	else:
+		Global.award_crystals()  # 게임 오버: 도달한 일차만큼 크리스탈
 	animation_play()
 	inven_refresh()
 	
@@ -81,6 +84,7 @@ var unlocked_name := ""
 func final_clear():
 	is_final_clear = true
 	unlocked_name = Global.unlock_next_difficulty()
+	Global.award_crystals()  # 올 클리어: 도달한 일차만큼 크리스탈
 	$"game over label".text = "올 클리어!"
 	$"game result label".text = "%s 모드 클리어!" % Global.get_difficulty_name()
 	AudioManager.play_sfx("highlight")

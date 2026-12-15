@@ -1,6 +1,6 @@
 # 기획 초안: 아이템 등장 확률 (등급)
 
-> 상태: **초안 — 사용자 확인 전 구현 금지.**
+> 상태: **✅ 확정, 구현됨 (2026-12-15).** `Global.get_reward_level`, `Global.rarity_unlocked`, `reward_scene._get_random_rarity`
 
 ## 1. 지금 상태
 - 코드: `script/scene script/reward_scene.gd` 의 `RARITY_WEIGHTS` (레벨 1~30) + `Global.reward_level`

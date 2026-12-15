@@ -51,7 +51,7 @@ func start_growing():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if growable:
-		base_grow_time -= delta * syn["speed"]
+		base_grow_time -= delta * syn["speed"] * CropSkill.speed(self)
 		if is_bgt:
 			if base_grow_time <= 0:
 				plants_level = 4
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 				plants_level = 2
 			plants_level_check()
 		else:
-			current_bgt -= delta * syn["speed"] * syn["regrow"]
+			current_bgt -= delta * syn["speed"] * syn["regrow"] * CropSkill.speed(self)
 			if current_bgt <= 0:
 				fruit_level = 3
 			elif current_bgt <= bgt * 0.5:
@@ -131,23 +131,20 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 		_harvest()
 
 func _harvest() -> void:
+	# 같은 프레임에 두 번 수확 방지 (판정 끄기가 지연되므로)
+	if fruit_level < 3:
+		return
 
-	var parent = get_tree().current_scene
-	var node = parent.get_child(9)
-	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("grape") + Global.synergy_bonus_count(syn)
 	Global.stat_refresh()
-	for i in range (da_amount):
-		var item = preload("res://scene/plants/plants_item/grape_item.tscn").instantiate()
-		item.set("spawn_position", item_position)
-		item.set("price_mult", syn["price"])
-		node.add_child(item)
+	# 수확물 + 스킬 트리 특성 효과 (script/plants/crop_skill.gd)
+	CropSkill.drops(self, "grape")
+	CropSkill.after_harvest(self, "grape")
 	AudioManager.play_sfx("yield", 0.15)
 	animated_sprite_2d.play("4")
 	current_bgt = Global.bgt_total_grape
 	fruit_level = 1
 	last_fruit_level = 1
-	$Area2D/CollisionShape2D.disabled = true
+	$Area2D/CollisionShape2D.set_deferred("disabled", true)  # 물리 콜백 중이라 지연
 
 	
 func _on_area_2d_2_area_entered(area: Area2D) -> void:

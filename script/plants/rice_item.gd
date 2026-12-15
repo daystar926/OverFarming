@@ -49,7 +49,7 @@ func _on_area_entered(area: Area2D) -> void:
 	money_get_anim(price)
 	
 	Global.total_plants += 1
-	$CollisionShape2D.disabled = true
+	$CollisionShape2D.set_deferred("disabled", true)  # 물리 콜백 중이라 지연
 	set_process(false)
 	$AnimatedSprite2D.play("suck")
 	if blink_tween:

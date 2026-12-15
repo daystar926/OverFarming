@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	if plants_level >= 4:
 		return
 
-	base_grow_time -= delta * syn["speed"]
+	base_grow_time -= delta * syn["speed"] * CropSkill.speed(self)
 
 	var target_level: int = 1
 	if base_grow_time <= 0.0:
@@ -99,16 +99,25 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 		_harvest()
 
 func _harvest() -> void:
+	# 같은 프레임에 두 번 수확 방지
+	if is_queued_for_deletion():
+		return
 	Global.stat_refresh()
-	var parent = get_tree().current_scene
-	var node = parent.get_child(9)
-	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("onion") + Global.synergy_bonus_count(syn)
-	for i in range (da_amount):
-		var item = preload("res://scene/plants/plants_item/onion_item.tscn").instantiate()
-		item.set("spawn_position", item_position)
-		item.set("price_mult", syn["price"])
-		node.add_child(item)
+	# 겹겹이(스킬 트리): 첫 수확 뒤 한 번 더 자람. 두 번째는 속껍질이라 가격 절반
+	var peel: bool = Global.has_skill("h2b") and not get_meta("peeled", false)
+	set_meta("keep", peel)
+	# 수확물 + 스킬 트리 특성 효과 (script/plants/crop_skill.gd)
+	CropSkill.drops(self, "onion")
+	CropSkill.after_harvest(self, "onion")
+	if peel:
+		set_meta("peeled", true)
+		set_meta("price_scale", 0.5)
+		set_meta("keep", false)
+		AudioManager.play_sfx("yield", 0.15)
+		$Area2D/CollisionShape2D.set_deferred("disabled", true)
+		plants_start()
+		set_process(true)
+		return
 	AudioManager.play_sfx("yield", 0.15)
 	Global.add_sa(crop_id, 1)  # 기존 동작 그대로 유지 (수확량 1개 고정)
 	Global.clear_occupied(grid_pos)

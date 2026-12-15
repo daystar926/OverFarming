@@ -43,7 +43,7 @@ func start_growing():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if growable:
-		base_grow_time -= delta * syn["speed"]
+		base_grow_time -= delta * syn["speed"] * CropSkill.speed(self)
 		if base_grow_time <= 0:
 			plants_level = 7
 		elif base_grow_time <= grow_time * 0.10:
@@ -105,23 +105,22 @@ func plants_level_check():
 				plants_grow_tween()
 			7:
 				animated_sprite_2d.play("7")
+		# 한 번에 여러 단계를 건너뛰어도(빨리 자라는 효과) 4단계 이상이면 수확 가능
+		if plants_level >= 4:
+			$Area2D/CollisionShape2D.disabled = false
 
 func _on_area_2d_area_entered(area: Area2D) -> void:
 	if area.is_in_group("player"):
 		_harvest()
 
 func _harvest() -> void:
+	# 같은 프레임에 두 번 수확 방지
+	if is_queued_for_deletion():
+		return
 	Global.stat_refresh()
-	var parent = get_tree().current_scene
-	var node = parent.get_child(9)
-	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("pumpkin") + Global.synergy_bonus_count(syn)
-	for i in range (da_amount):
-		var item = preload("res://scene/plants/plants_item/pumpkin_item.tscn").instantiate()
-		item.set("spawn_position", item_position)
-		item.set("price_mult", syn["price"])
-		item.pumpkin_level_set(plants_level)
-		node.add_child(item)
+	# 수확물 + 스킬 트리 특성 효과 (script/plants/crop_skill.gd)
+	CropSkill.drops(self, "pumpkin")
+	CropSkill.after_harvest(self, "pumpkin")
 	
 	# 펌킨 새끼한테 넘길때 펌킨 레벨 데이터 셋 해주기
 	Global.add_sa(crop_id, 1)  # 기존 동작 그대로 유지 (수확량 1개 고정)

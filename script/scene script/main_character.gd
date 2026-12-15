@@ -21,6 +21,7 @@ func _ready() -> void:
 	Global.skin_change_signal.connect(skin_change_mode)
 	Global.skin_change_finishignal.connect(skin_change_mode_exit)
 	Global.start_item_change_signal.connect(skin_change)
+	_setup_two_hands()
 	
 	
 var is_movable = true
@@ -56,11 +57,54 @@ func character_cry():
 
 func _process(delta: float) -> void:
 	if is_movable:
-		# 조작: 심기 = 우클릭 / R2 / Shift, 수확·상호작용 = 좌클릭 / L2 / Space, 회수 = Q / Y
+		# 조작: 심기 = 우클릭 / R2, 수확·상호작용 = 좌클릭 / L2 / Space, 회수 = Q / Y (Shift / 패드 X 는 스킬 트리 액티브 기술 `skill`)
 		# 마우스는 화면 어디를 클릭하든 캐릭터 위치에서 작물과 상호작용한다 (키 매핑은 프로젝트 설정 > 입력 맵)
-		field_collision.disabled = not _action_held("plant", MOUSE_BUTTON_RIGHT)
-		yield_collision.disabled = not _action_held("harvest", MOUSE_BUTTON_LEFT)
+		var plant_on := _action_held("plant", MOUSE_BUTTON_RIGHT)
+		# 농부의 감(스킬 트리): 누르지 않아도 다 자란 작물 옆을 지나가면 수확
+		var harvest_on := _action_held("harvest", MOUSE_BUTTON_LEFT) or Global.has_skill("f4c")
+		field_collision.disabled = not plant_on
+		yield_collision.disabled = not harvest_on
 		remove_collision.disabled = not Input.is_action_pressed("remove_plant")
+		# 두 손 농사(스킬 트리): 바라보는 쪽 옆 칸까지 한 번에
+		var two := Global.has_skill("f4a")
+		var off := _facing() * 128.0
+		extra_field.position = field_collision.position + off
+		extra_yield.position = yield_collision.position + off
+		extra_field.disabled = not (two and plant_on)
+		extra_yield.disabled = not (two and harvest_on)
+
+## ---------- 스킬 트리 캐릭터 특성 ----------
+var extra_field: CollisionShape2D  # 두 손 농사용 두 번째 심기 판정
+var extra_yield: CollisionShape2D  # 두 손 농사용 두 번째 수확 판정
+var facing := Vector2.DOWN
+var run_dir := Vector2.ZERO
+var run_time := 0.0
+
+func _setup_two_hands() -> void:
+	extra_field = field_collision.duplicate()
+	extra_field.disabled = true
+	field_collision.get_parent().add_child(extra_field)
+	extra_yield = yield_collision.duplicate()
+	extra_yield.disabled = true
+	yield_collision.get_parent().add_child(extra_yield)
+
+func _facing() -> Vector2:
+	return facing
+
+## 밥심·질주 이동속도 배율
+func _skill_speed_mult(delta: float, v: Vector2) -> float:
+	var m := 1.0
+	if Global.skill_rice_boost_left > 0.0:  # 밥심
+		m *= 1.5
+	if Global.has_skill("f4b"):  # 질주: 같은 방향으로 2초 넘게
+		if v != Vector2.ZERO and v.is_equal_approx(run_dir):
+			run_time += delta
+		else:
+			run_time = 0.0
+			run_dir = v
+		if run_time >= 2.0:
+			m *= 1.5
+	return m
 
 ## 액션이 눌려 있는지 확인. 단, 마우스로 UI 버튼(작물 슬롯 등)을 누르는 중이면 작물 상호작용으로 치지 않는다.
 func _action_held(action: StringName, mouse_button: MouseButton) -> bool:
@@ -76,6 +120,8 @@ func _is_mouse_on_button() -> bool:
 
 func update_stat():
 	speed = Global.total_move_speed
+	# 긴 팔(스킬 트리): 줍는 범위 +50%
+	$"item get collision/item get collision".scale = Vector2.ONE * (1.5 if Global.has_skill("f2b") else 1.0)
 	print(speed)
 	
 func _physics_process(delta: float) -> void:
@@ -86,7 +132,10 @@ func _physics_process(delta: float) -> void:
 		input_vector.y = Input.get_axis("ui_up", "ui_down")
 		input_vector = input_vector.normalized()
 
-		velocity = input_vector * speed
+		if input_vector != Vector2.ZERO:
+			# 바라보는 방향 (상하좌우 중 하나, 두 손 농사용)
+			facing = Vector2(signf(input_vector.x), 0) if absf(input_vector.x) >= absf(input_vector.y) else Vector2(0, signf(input_vector.y))
+		velocity = input_vector * speed * _skill_speed_mult(delta, input_vector)
 		move_and_slide()
 
 		update_animation(input_vector)

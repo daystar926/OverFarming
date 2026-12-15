@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var continue_button: TextureButton = $"pause con/NinePatchRect/continue button"
 @onready var option_button: TextureButton = $"pause con/NinePatchRect/option button"
 @onready var quit_button: TextureButton = $"pause con/NinePatchRect/quit button"
+@onready var skill_button: TextureButton = $"pause con/NinePatchRect/skill button"
 @onready var goal_gold: Label = $"UI/gold panel/goal gold"
 @onready var day_label: RichTextLabel = $"round ui/day label"
 @onready var main_character: CharacterBody2D = $"../actual field/Main Character"
@@ -34,6 +35,8 @@ func _ready() -> void:
 	onready_text_anim()
 	
 	coin_anim.play("default")
+	# 스킬 트리 액티브 기술 표시 (단비, 시간 멈춰!)
+	add_child(preload("res://script/skill_hud.gd").new())
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -227,9 +230,11 @@ func pause_panel_show():
 		continue_button.focus_mode = Control.FOCUS_ALL
 		option_button.focus_mode = Control.FOCUS_ALL
 		quit_button.focus_mode = Control.FOCUS_ALL
+		skill_button.focus_mode = Control.FOCUS_ALL
 		continue_button.disabled = false
 		option_button.disabled = false
 		quit_button.disabled = false
+		skill_button.disabled = false
 	)
 
 
@@ -275,9 +280,11 @@ func _on_continue_button_pressed() -> void:
 	continue_button.focus_mode = Control.FOCUS_NONE
 	option_button.focus_mode = Control.FOCUS_NONE
 	quit_button.focus_mode = Control.FOCUS_NONE
+	skill_button.focus_mode = Control.FOCUS_NONE
 	continue_button.disabled = true
 	option_button.disabled = true
 	quit_button.disabled = true
+	skill_button.disabled = true
 	pause_panel_hide()
 	disable_button_focus(self)
 	current_time_scale = ex_time_scale
@@ -292,6 +299,16 @@ func _on_option_button_pressed() -> void:
 	settings_panel = preload("res://scene/settings_panel.tscn").instantiate()
 	settings_panel.closed.connect(func(): settings_panel = null)
 	add_child(settings_panel)
+
+
+## 크리스탈 스킬 트리 (docs/design/skill_tree.md). 판이 시작된 뒤 일시정지 메뉴에서 연다
+var skill_tree_panel: Control = null
+func _on_skill_button_pressed() -> void:
+	if skill_tree_panel:
+		return
+	skill_tree_panel = preload("res://scene/skill_tree_panel.tscn").instantiate()
+	skill_tree_panel.closed.connect(func(): skill_tree_panel = null)
+	add_child(skill_tree_panel)
 
 
 func _on_quit_button_pressed() -> void:

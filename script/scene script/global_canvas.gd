@@ -37,6 +37,8 @@ func _ready() -> void:
 	set_process_input(false)
 	hide()
 	enable()
+	# 스킬 트리 알림 (크리스탈, 이자, 액티브 기술 등)
+	(func(): Global.skill_toast.connect(toast)).call_deferred()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -167,3 +169,33 @@ func _notification(what: int) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
+## 화면 가운데 위쪽에 잠깐 뜨는 알림 (여러 개면 아래로 쌓임). 일시정지·배속과 상관없이 움직임
+## 위치: 시계(위)·DAY 판(오른쪽 위)과 안 겹치게 그 아래
+var _toast_count := 0
+func toast(text: String) -> void:
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UIFactory.label(text, 36, UIFactory.COLOR_TEXT, 12)
+	var w: float = UIFactory.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 70.0
+	var bg := ColorRect.new()
+	bg.color = Color(UIFactory.COLOR_DARK, 0.6)
+	bg.size = Vector2(w, 58)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(bg)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(w, 58)
+	box.add_child(l)
+	box.position = Vector2((1920 - w) / 2.0, 450 + 66 * _toast_count)
+	box.modulate.a = 0.0
+	add_child(box)
+	_toast_count += 1
+	var t := box.create_tween().set_ignore_time_scale(true)
+	t.tween_property(box, "modulate:a", 1.0, 0.2)
+	t.parallel().tween_property(box, "position:y", box.position.y - 20, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+	t.tween_interval(1.8)
+	t.tween_property(box, "modulate:a", 0.0, 0.4)
+	t.tween_callback(func():
+		_toast_count = maxi(_toast_count - 1, 0)
+		box.queue_free())

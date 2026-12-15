@@ -6,7 +6,7 @@ extends RefCounted
 
 enum { RICE = 1, WHEAT, CABBAGE, GRAPE, ONION, CORN, BEAN, PUMPKIN, TOMATO }
 const W := 8   # 밭 가로 칸 수
-const H := 10  # 밭 세로 칸 수
+const H := 5   # 밭 세로 칸 수 (밭은 8×5 = 40칸. 예전 10은 잘못된 값이라 단일 경작이 안 터졌음)
 const DIRS4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 const DATA := {
@@ -19,7 +19,7 @@ const DATA := {
 	5007: {"name": "옥수수 울타리", "desc": "밭 가장자리 줄의 옥수수 가격 ×1.25"},
 	5008: {"name": "혼자 큰 호박", "desc": "주변 8칸이 모두 빈 호박 가격 ×1.8"},
 	5009: {"name": "햇볕 토마토", "desc": "바로 위 칸이 빈 토마토는 열매 다시 맺는 속도 ×1.25"},
-	5010: {"name": "단일 경작", "desc": "세로 한 줄(10칸)을 같은 작물로 채우면 그 줄 가격 ×1.4"},
+	5010: {"name": "단일 경작", "desc": "세로 한 줄(5칸)을 같은 작물로 채우면 그 줄 가격 ×1.4"},
 	5011: {"name": "무지개 밭", "desc": "가로 한 줄에 작물이 5종 이상이면 그 줄 자라는 속도 ×1.15"},
 }
 
@@ -36,10 +36,10 @@ static func make_item(id: int) -> ItemResource:
 	return it
 
 static func empty_bonus() -> Dictionary:
-	return {"speed": 1.0, "regrow": 1.0, "price": 1.0, "extra": 0, "chance": 0.0}
+	return {"speed": 1.0, "regrow": 1.0, "price": 1.0, "extra": 0, "chance": 0.0, "hits": 0}
 
 ## crops: grid_pos(Vector2i) -> crop_id(int), levels: 시너지 id -> 레벨
-## 반환: grid_pos -> {"speed", "regrow", "price", "extra", "chance"}
+## 반환: grid_pos -> {"speed", "regrow", "price", "extra", "chance", "hits"(걸린 시너지 수)}
 static func compute(crops: Dictionary, levels: Dictionary) -> Dictionary:
 	var out := {}
 	for pos in crops:
@@ -54,36 +54,48 @@ static func compute(crops: Dictionary, levels: Dictionary) -> Dictionary:
 		# 5001 이삭 동무
 		if lv.call(5001) > 0 and (c == RICE or c == WHEAT):
 			var other := WHEAT if c == RICE else RICE
-			b["speed"] *= pow(1.08, _count4(crops, pos, [other]) * lv.call(5001))
+			var n1 := _count4(crops, pos, [other])
+			b["speed"] *= pow(1.08, n1 * lv.call(5001))
+			b["hits"] += 1 if n1 > 0 else 0
 		# 5002 외톨이 양파
 		if lv.call(5002) > 0 and c == ONION:
-			b["speed"] *= pow(1.10, _empty4(crops, pos) * lv.call(5002))
+			var n2 := _empty4(crops, pos)
+			b["speed"] *= pow(1.10, n2 * lv.call(5002))
+			b["hits"] += 1 if n2 > 0 else 0
 		# 5003 양배추 사총사
 		if lv.call(5003) > 0 and c == CABBAGE and _in_cabbage_square(crops, pos):
 			b["extra"] += lv.call(5003)
+			b["hits"] += 1
 		# 5004 포도 덩굴
 		if lv.call(5004) > 0 and c == GRAPE:
 			var run := _row_run(crops, pos, GRAPE)
 			if run >= 2:
 				b["price"] *= pow(1.0 + 0.06 * run, lv.call(5004))
+				b["hits"] += 1
 		# 5005 콩의 선물
 		if lv.call(5005) > 0 and c != BEAN:
-			b["speed"] *= pow(1.06, _count4(crops, pos, [BEAN]) * lv.call(5005))
+			var n5 := _count4(crops, pos, [BEAN])
+			b["speed"] *= pow(1.06, n5 * lv.call(5005))
+			b["hits"] += 1 if n5 > 0 else 0
 		# 5006 세 자매
 		if lv.call(5006) > 0 and c in [CORN, BEAN, PUMPKIN]:
 			var need := [CORN, BEAN, PUMPKIN]
 			need.erase(c)
 			if _count8(crops, pos, [need[0]]) > 0 and _count8(crops, pos, [need[1]]) > 0:
 				b["chance"] += 30.0 * lv.call(5006)
+				b["hits"] += 1
 		# 5007 옥수수 울타리
 		if lv.call(5007) > 0 and c == CORN and (pos.x == 0 or pos.y == 0 or pos.x == W - 1 or pos.y == H - 1):
 			b["price"] *= pow(1.25, lv.call(5007))
+			b["hits"] += 1
 		# 5008 혼자 큰 호박
 		if lv.call(5008) > 0 and c == PUMPKIN and _count8(crops, pos, []) == 0:
 			b["price"] *= pow(1.8, lv.call(5008))
+			b["hits"] += 1
 		# 5009 햇볕 토마토
 		if lv.call(5009) > 0 and c == TOMATO and not crops.has(pos + Vector2i(0, -1)):
 			b["regrow"] *= pow(1.25, lv.call(5009))
+			b["hits"] += 1
 
 	# 5010 단일 경작 (세로 줄)
 	if lv.call(5010) > 0:
@@ -97,6 +109,7 @@ static func compute(crops: Dictionary, levels: Dictionary) -> Dictionary:
 			if full:
 				for y in H:
 					out[Vector2i(x, y)]["price"] *= pow(1.4, lv.call(5010))
+					out[Vector2i(x, y)]["hits"] += 1
 	# 5011 무지개 밭 (가로 줄)
 	if lv.call(5011) > 0:
 		for y in H:
@@ -108,6 +121,7 @@ static func compute(crops: Dictionary, levels: Dictionary) -> Dictionary:
 				for x in W:
 					if crops.has(Vector2i(x, y)):
 						out[Vector2i(x, y)]["speed"] *= pow(1.15, lv.call(5011))
+						out[Vector2i(x, y)]["hits"] += 1
 	return out
 
 static func is_active(b: Dictionary) -> bool:

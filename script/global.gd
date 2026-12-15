@@ -15,10 +15,10 @@ var play_time: float = 0
 var total_plants: int = 0
 var total_gold = 0
 
-var crystal = 0
+var crystal = 0  # 보유 크리스탈 (스킬 트리 예산, 판이 끝나면 도달한 일차만큼 쌓이고 줄지 않음. save.cfg 에 저장)
 var current_gold = 0
 var current_ticket = 0
-var reward_level = 10
+var reward_level = 0  # 아이템·특성으로 더하는 보너스 레벨 (기본 레벨은 get_reward_level 이 날짜로 계산)
 ### bgt = base grow time 기본 성장 시간
 ### gt = grow time 수확 시간
 ### fa = farming amount 가격
@@ -91,6 +91,7 @@ var additional_move_speed = 0
 var decrease_move_speed = 0
 var base_move_speed = 400
 var total_move_speed = 0
+var move_mult: float = 1.0  # 이동속도 배율 (스킬 트리 숙련 등)
 var gt_reduce_all_plants = 0
 var gt_increase_all_plants = 0
 ### DA
@@ -381,6 +382,7 @@ func _pct_remove(stat: String, pct: float) -> void:
 
 func _reset_multipliers() -> void:
 	fa_mult_all_plants = 1.0
+	move_mult = 1.0
 	for c in ["rice", "wheat", "cabbage", "grape", "onion", "corn", "bean", "pumpkin", "tomato"]:
 		set("fa_mult_" + c, 1.0)
 		set("gt_mult_" + c, 1.0)
@@ -388,7 +390,7 @@ func _reset_multipliers() -> void:
 			set("bgt_mult_" + c, 1.0)
 
 func stat_refresh():
-	total_move_speed = clamp(base_move_speed + additional_move_speed - decrease_move_speed, 50, 1000) #(아이템으로 증가 가능한 벨류)
+	total_move_speed = clamp((base_move_speed + additional_move_speed - decrease_move_speed) * move_mult, 50, 1000) #(아이템으로 증가 가능한 벨류)
 	
 ## 최종값 = (기본 + 고정 증감) × 배율들
 	# rice
@@ -480,7 +482,8 @@ func da_chance_cul(plants: String) -> bool:
 			chance = da_chance_tomato
 
 
-	if chance >= rand:
+	# 행운(스킬 트리): 확률로 터지는 효과 전부 × luck_mult
+	if chance * luck_mult() >= rand:
 		return true
 	else:
 		return false
@@ -510,6 +513,12 @@ func da_amount_cul(plants: String) -> int:
 
 	if da_chance_cul(plants):
 		da_additional += 1
+		# 연쇄 수확(스킬 트리): 같은 확률로 최대 3번 더
+		if has_skill("h5a"):
+			for k in 3:
+				if not da_chance_cul(plants):
+					break
+				da_additional += 1
 	return da_additional
 
 # var total_gold = 0
@@ -608,7 +617,7 @@ func add_synergy(id: int) -> void:
 ## 시너지로 늘어나는 수확 개수 (고정 + 확률)
 func synergy_bonus_count(b: Dictionary) -> int:
 	var n: int = b.get("extra", 0)
-	if randf() * 100.0 < b.get("chance", 0.0):
+	if randf() * 100.0 < b.get("chance", 0.0) * luck_mult():
 		n += 1
 	return n
 
@@ -652,6 +661,8 @@ const DIFFICULTIES: Array = [
 	{
 		"name": "이지",
 		"rounds": 15,
+		# 아이템 희귀도: 하루마다 레벨 +step, 3성/유니크는 그날부터 등장 (docs/design/item_rarity.md)
+		"rarity_step": 1.0, "epic_from": 3, "unique_from": 7,
 		"goals": [
 			110, 150, 200, 290, 380, 500, 650, 850, 1100, 1400,
 			1800, 2300, 2800, 3600, 4500,
@@ -660,6 +671,7 @@ const DIFFICULTIES: Array = [
 	{
 		"name": "하드",
 		"rounds": 30,
+		"rarity_step": 0.6, "epic_from": 5, "unique_from": 12,
 		"goals": [
 			130, 170, 220, 310, 390, 510, 640, 820, 1000, 1300,
 			1600, 2000, 2500, 3100, 3900, 4700, 5800, 7300, 8800, 11000,
@@ -669,6 +681,7 @@ const DIFFICULTIES: Array = [
 	{
 		"name": "도전",
 		"rounds": 45,
+		"rarity_step": 0.5, "epic_from": 8, "unique_from": 18,
 		"goals": [
 			150, 190, 250, 340, 430, 550, 700, 880, 1100, 1400,
 			1700, 2100, 2600, 3200, 3900, 4800, 5900, 7300, 8800, 11000,
@@ -690,8 +703,27 @@ const ENVELOPE_PRICE_OVERRIDE: Dictionary = {
 	2: {},
 }
 
+## 오늘 보상 화면의 희귀도 레벨 (1~30) = 1 + (날짜-1)×난이도 step + 아이템·특성 보너스
+func get_reward_level() -> int:
+	var d: Dictionary = DIFFICULTIES[difficulty]
+	return clampi(1 + int(floor((current_round - 1) * float(d["rarity_step"]))) + reward_level, 1, 30)
+
+## 오늘 3성/유니크가 나올 수 있는지 (난이도별 첫 등장일 전이면 그 확률은 2성으로 옮긴다)
+func rarity_unlocked(rarity: int) -> bool:
+	var d: Dictionary = DIFFICULTIES[difficulty]
+	match rarity:
+		3: return current_round >= int(d["epic_from"])
+		4: return current_round >= int(d["unique_from"])
+	return true
+
 ## kind: 0 = 1장 봉투, 1 = 3장 봉투, 2 = 5장 봉투
 func get_envelope_price(kind: int, round_num: int = -1) -> int:
+	var price := _envelope_base_price(kind, round_num)
+	if has_skill("p4c"):  # 봉투 할인 (스킬 트리)
+		price = _nice_price(price * 0.7)
+	return price
+
+func _envelope_base_price(kind: int, round_num: int) -> int:
 	if round_num < 0:
 		round_num = current_round
 	var table: Dictionary = ENVELOPE_PRICE_OVERRIDE.get(difficulty, {})
@@ -737,12 +769,14 @@ func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE_PATH)
 	cfg.set_value("progress", "unlocked_difficulty", unlocked_difficulty)
+	cfg.set_value("progress", "crystal", crystal)
 	cfg.save(SAVE_PATH)
 
 func load_progress() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		unlocked_difficulty = cfg.get_value("progress", "unlocked_difficulty", 0)
+		crystal = int(cfg.get_value("progress", "crystal", 0))
 
 var round_clear = false
 
@@ -1538,7 +1572,7 @@ func reset_for_new_game() -> void:
 	total_gold = 0
 	current_gold = 0
 	current_ticket = 0
-	reward_level = 10
+	reward_level = 0
 	current_round = 1
 	round_clear = false
 
@@ -1571,6 +1605,20 @@ func reset_for_new_game() -> void:
 	# 작물별 스탯 초기화
 	_reset_all_crop_stats()
 	apply_start_item()
+
+	# 스킬 트리: 특성은 판마다 처음부터 (크리스탈은 그대로)
+	skills.clear()
+	_mastery_applied.clear()
+	reroll_bonus = 0
+	skill_harvest_count = 0
+	skill_rain_left = 0.0
+	skill_freeze_left = 0.0
+	skill_rice_boost_left = 0.0
+	skill_rain_day = 0
+	skill_freeze_day = 0
+	_crystal_awarded = false
+	clock_hour = 8
+	clock_minute = 0
 
 ## 시작 아이템 효과 (준비 화면에서 고른 것)
 func apply_start_item() -> void:
@@ -1639,3 +1687,186 @@ func start_item_change():
 # 1 버튼 누름 
 # 2 신호를 받고 현재 착용 넘버를 바꿈
 # 3 캐릭터에서 스킨 변경
+
+
+## ================= 크리스탈 스킬 트리 (docs/design/skill_tree.md) =================
+## 예산형: 보유 크리스탈은 줄지 않고, 판마다 전부를 예산으로 특성을 찍는다
+## 특성은 확정할 때만 효과가 생기고, 판이 새로 시작되면(reset_for_new_game) 처음부터
+var skills: Array = []                 # 이번 판에 확정한 특성 id (SkillList.NODES)
+var _mastery_applied: Dictionary = {}  # 방향 번호 -> 지금 적용된 숙련 % (다시 계산할 때 되돌리려고)
+var reroll_bonus: int = 0              # 보상 새로고침 추가 횟수
+var skill_harvest_count: int = 0       # 럭키 세븐용 수확 횟수
+var skill_rain_left: float = 0.0       # 단비 남은 초
+var skill_freeze_left: float = 0.0     # 시간 멈춰! 남은 초
+var skill_rice_boost_left: float = 0.0 # 밥심 남은 초
+var skill_rain_day: int = 0            # 단비를 쓴 날 (하루 1번)
+var skill_freeze_day: int = 0          # 시간 멈춰!를 쓴 날
+var clock_hour: int = 8                # 지금 게임 시각 (canvas_modulate.gd 가 넣어줌)
+var clock_minute: int = 0
+var _crystal_awarded := false
+signal skills_changed
+signal skill_toast(text: String)       # 화면 위쪽 짧은 알림 (GlobalCanvas 가 띄움)
+
+const SKILL_CROPS := ["rice", "wheat", "cabbage", "grape", "onion", "corn", "bean", "pumpkin", "tomato"]
+const SKILL_REGROW := ["grape", "corn", "bean", "tomato"]
+const MORNING_END_HOUR := 10   # 아침 = 8시 ~ 10시
+const DUSK_START_HOUR := 16    # 해질녘 = 16시 ~ 18시
+
+func has_skill(id: String) -> bool:
+	return skills.has(id)
+
+func skill_cost_sum(list: Array) -> int:
+	var n := 0
+	for id in list:
+		n += SkillList.cost_of(id)
+	return n
+
+## 이 목록에서 쓰고 있는 방향 번호들
+func skill_dirs(list: Array) -> Array:
+	var out: Array = []
+	for id in list:
+		var d: int = SkillList.get_data(id)["dir"]
+		if not out.has(d):
+			out.append(d)
+	return out
+
+## 한 방향 숙련 % (그 방향에 찍은 칸 수로)
+func skill_mastery(dir: int, list: Array = skills) -> int:
+	var n := 0
+	for id in list:
+		if SkillList.get_data(id)["dir"] == dir:
+			n += 1
+	return SkillList.MASTERY[mini(n, 5)]
+
+## 행운: 확률로 터지는 효과 전부에 곱하는 값
+func luck_mult() -> float:
+	var m := 1.0 + skill_mastery(3) / 100.0
+	if has_skill("l5a"):
+		m *= 2.0
+	return m
+
+## 특성 확률 굴리기 (pct = %, 행운 배율 적용)
+func skill_roll(pct: float) -> bool:
+	return randf() * 100.0 < pct * luck_mult()
+
+func is_morning() -> bool:
+	return clock_hour < MORNING_END_HOUR
+
+func is_dusk() -> bool:
+	return clock_hour >= DUSK_START_HOUR
+
+## 지금 모든 작물에 걸리는 성장 배율 (해질녘 스퍼트, 단비)
+func skill_grow_mult() -> float:
+	var m := 1.0
+	if has_skill("g4a") and is_dusk():
+		m *= 2.0
+	if skill_rain_left > 0.0:
+		m *= 4.0
+	return m
+
+## 확정: 새로 찍은 칸들을 이번 판 특성에 넣고 효과 적용 (되돌릴 수 없음)
+func confirm_skills(new_ids: Array) -> void:
+	for id in new_ids:
+		if skills.has(id):
+			continue
+		skills.append(id)
+		apply_skill(id)
+	_refresh_mastery()
+	stat_refresh()
+	notify_field_changed()
+	skills_changed.emit()
+
+## 특성 숫자 효과 (아이템 apply_item 과 같은 방식). 나머지 특성은 has_skill 로 그때그때 확인
+func apply_skill(id: String) -> void:
+	match id:
+		"g1": # 새싹 — 전체 수확시간 가속 +5%
+			for c in SKILL_CROPS:
+				_pct_apply("gt_mult_" + c, -5)
+		"g2a": # 지지대 — 다시 열리는 속도 +15%
+			for c in SKILL_REGROW:
+				_pct_apply("bgt_mult_" + c, -15)
+		"g4c": # 느긋한 농부 — 쌀·밀·호박 +25%
+			for c in ["rice", "wheat", "pumpkin"]:
+				_pct_apply("gt_mult_" + c, -25)
+		"h1": # 풍년 기원 — 추가 수확 확률 +5%
+			for c in SKILL_CROPS:
+				set("da_chance_" + c, get("da_chance_" + c) + 5)
+		"h3": # 넉넉한 손 — 추가 수확 +1
+			da_add_all += 1
+		"t1": # 흥정 — 가격 +5%
+			_pct_apply("fa_mult_all_plants", 5)
+		"t2a": # 단골 가게 — 기본 가격 +1
+			for c in SKILL_CROPS:
+				set("fa_increase_" + c, get("fa_increase_" + c) + 1)
+		"t2b": # 명품 농산물 — 쌀·호박 +20%
+			for c in ["rice", "pumpkin"]:
+				_pct_apply("fa_mult_" + c, 20)
+		"f1": # 가벼운 발 — 이동속도 +30
+			additional_move_speed += 30
+		"f3": # 넉넉한 주머니 — 모든 모종 +2
+			for c in SKILL_CROPS:
+				set("sa_add_" + c, get("sa_add_" + c) + 2)
+				set("sa_total_" + c, get("sa_total_" + c) + 2)
+		"l1": # 네잎클로버 — 새로고침 +1
+			reroll_bonus += 1
+		"l2a": # 반짝이는 눈 — 희귀도 Lv +1
+			reward_level += 1
+		"l4a": # 황금 손 — 희귀도 Lv +2
+			reward_level += 2
+
+## 숙련 보너스 다시 계산 (성장·풍작·장사·농부는 스탯에 넣고, 행운·밭은 쓰는 곳에서 skill_mastery 로 계산)
+func _refresh_mastery() -> void:
+	for dir in [0, 1, 2, 5]:
+		var old: int = _mastery_applied.get(dir, 0)
+		var now: int = skill_mastery(dir)
+		if old == now:
+			continue
+		match dir:
+			0:
+				for c in SKILL_CROPS:
+					_pct_remove("gt_mult_" + c, -old)
+					_pct_apply("gt_mult_" + c, -now)
+			1:
+				for c in SKILL_CROPS:
+					set("da_chance_" + c, get("da_chance_" + c) + now - old)
+			2:
+				_pct_remove("fa_mult_all_plants", old)
+				_pct_apply("fa_mult_all_plants", now)
+			5:
+				_pct_remove("move_mult", old)
+				_pct_apply("move_mult", now)
+		_mastery_applied[dir] = now
+
+## 판이 끝날 때(게임 오버·올 클리어) 도달한 일차만큼 크리스탈을 준다. 한 판에 한 번만
+func award_crystals() -> int:
+	if _crystal_awarded:
+		return 0
+	_crystal_awarded = true
+	var n: int = current_round
+	crystal += n
+	save_progress()
+	skill_toast.emit("크리스탈 +%d  (보유 %d)" % [n, crystal])
+	return n
+
+## 저금통·복리: 목표를 내고 남은 골드에 이자. 받은 골드를 돌려줌
+func skill_night_interest() -> int:
+	if not has_skill("t3"):
+		return 0
+	var rate := 0.10 if has_skill("t5b") else 0.05
+	var cap := 0.40 if has_skill("t5b") else 0.15
+	var n := int(minf(maxf(current_gold, 0) * rate, get_clear_requirement(current_round) * cap))
+	if n > 0:
+		add_gold(n)
+		skill_toast.emit("저금통 이자 +%s G" % format_with_commas(n))
+	return n
+
+## 행운의 동전: 앞면 +20% / 뒷면 -10% (남은 골드 기준). 앞면 확률 50% × 행운 (최대 75%)
+func skill_coin_flip() -> int:
+	var heads := randf() * 100.0 < minf(50.0 * luck_mult(), 75.0)
+	var n := int(maxf(current_gold, 0) * (0.2 if heads else 0.1))
+	if heads:
+		add_gold(n)
+		return n
+	spend_gold(n)
+	return -n
+
