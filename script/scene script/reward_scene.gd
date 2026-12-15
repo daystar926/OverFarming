@@ -55,7 +55,11 @@ func _process(delta: float) -> void:
 ## 가격은 봉투를 눌러 연 팝업 안에서만 보임. 가격표는 Global.get_envelope_price (라운드별)
 func crystal_changed():
 	crystal_amount.text = Global.format_with_commas(Global.current_gold) + " G"
-	$"extra shop ui/crystal amount".text = "보유 골드:"
+	# "보유 골드: 100 G"를 한 라벨에 (띄어쓰기 맞춤). 숫자 라벨(crystal amount2)은 숨김
+	crystal_amount.visible = false
+	var gold_label: Label = $"extra shop ui/crystal amount"
+	gold_label.text = "보유 골드: " + crystal_amount.text
+	UIFactory.fit_label(gold_label)
 	for i in 3:
 		# 바깥 봉투 밑 가격 줄(보석 아이콘·X·숫자)은 숨김 (삭제하지 않음)
 		var box := $"extra shop ui/con/MarginContainer/HBoxContainer".get_child(i)
