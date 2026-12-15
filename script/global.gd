@@ -1,6 +1,7 @@
 extends Node
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	load_progress()
 	_load_all_items()
 	stat_refresh()
 	
@@ -61,16 +62,37 @@ const DA_BASE_BEAN = 1
 const DA_BASE_PUMPKIN = 1
 const DA_BASE_TOMATO = 1
 
+# ===== 배율 (곱하기) — 아이템의 % 효과는 여기에 곱해진다. 1.0 = 변화 없음 =====
+var fa_mult_all_plants: float = 1.0
+var fa_mult_rice: float = 1.0
+var gt_mult_rice: float = 1.0
+var fa_mult_wheat: float = 1.0
+var gt_mult_wheat: float = 1.0
+var fa_mult_cabbage: float = 1.0
+var gt_mult_cabbage: float = 1.0
+var fa_mult_grape: float = 1.0
+var gt_mult_grape: float = 1.0
+var bgt_mult_grape: float = 1.0
+var fa_mult_onion: float = 1.0
+var gt_mult_onion: float = 1.0
+var fa_mult_corn: float = 1.0
+var gt_mult_corn: float = 1.0
+var bgt_mult_corn: float = 1.0
+var fa_mult_bean: float = 1.0
+var gt_mult_bean: float = 1.0
+var bgt_mult_bean: float = 1.0
+var fa_mult_pumpkin: float = 1.0
+var gt_mult_pumpkin: float = 1.0
+var fa_mult_tomato: float = 1.0
+var gt_mult_tomato: float = 1.0
+var bgt_mult_tomato: float = 1.0
+
 var additional_move_speed = 0
 var decrease_move_speed = 0
 var base_move_speed = 400
 var total_move_speed = 0
-var gt_reduce_percent_all_plants = 0
 var gt_reduce_all_plants = 0
-var gt_increase_percent_all_plants = 0
 var gt_increase_all_plants = 0
-var fa_increase_percent_all_plants = 0
-
 ### DA
 # rice
 var da_chance_rice = 0
@@ -111,130 +133,86 @@ var da_increase_tomato = 0
 #############
 
 # rice
-var gt_reduce_percent_rice = 0
 var gt_reduce_rice = 0
-var gt_increase_percent_rice = 0
 var gt_increase_rice = 0
-var fa_increase_percent_rice = 0
 var fa_increase_rice = 0
-var fa_reduce_percent_rice = 0
 var fa_reduce_rice = 0
 var sa_add_rice = 0
 #var sa_base_rice = 3
 
 # wheat
-var gt_reduce_percent_wheat = 0
 var gt_reduce_wheat = 0
-var gt_increase_percent_wheat = 0
 var gt_increase_wheat = 0
-var fa_increase_percent_wheat = 0
 var fa_increase_wheat = 0
-var fa_reduce_percent_wheat = 0
 var fa_reduce_wheat = 0
 var sa_add_wheat = 0
 #var sa_base_wheat = 3
 
 # cabbage
-var gt_reduce_percent_cabbage = 0
 var gt_reduce_cabbage = 0
-var gt_increase_percent_cabbage = 0
 var gt_increase_cabbage = 0
-var fa_increase_percent_cabbage = 0
 var fa_increase_cabbage = 0
-var fa_reduce_percent_cabbage = 0
 var fa_reduce_cabbage = 0
 var sa_add_cabbage = 0
 #var sa_base_cabbage = 0
 
 # grape
-var gt_reduce_percent_grape = 0
 var gt_reduce_grape = 0
-var gt_increase_percent_grape = 0
 var gt_increase_grape = 0
-var fa_increase_percent_grape = 0
 var fa_increase_grape = 0
-var fa_reduce_percent_grape = 0
 var fa_reduce_grape = 0
 var sa_add_grape = 0
 # grape bgt
-var bgt_reduce_percent_grape = 0
 var bgt_reduce_grape = 0
-var bgt_increase_percent_grape = 0
 var bgt_increase_grape = 0
 #var sa_base_grape = 0
 
 # onion
-var gt_reduce_percent_onion = 0
 var gt_reduce_onion = 0
-var gt_increase_percent_onion = 0
 var gt_increase_onion = 0
-var fa_increase_percent_onion = 0
 var fa_increase_onion = 0
-var fa_reduce_percent_onion = 0
 var fa_reduce_onion = 0
 var sa_add_onion = 0
 #var sa_base_onion = 0
 
 # corn
-var gt_reduce_percent_corn = 0
 var gt_reduce_corn = 0
-var gt_increase_percent_corn = 0
 var gt_increase_corn = 0
-var fa_increase_percent_corn = 0
 var fa_increase_corn = 0
-var fa_reduce_percent_corn = 0
 var fa_reduce_corn = 0
 var sa_add_corn = 0
 # corn bgt
-var bgt_reduce_percent_corn = 0
 var bgt_reduce_corn = 0
-var bgt_increase_percent_corn = 0
 var bgt_increase_corn = 0
 #var sa_base_corn = 0
 
 # bean
-var gt_reduce_percent_bean = 0
 var gt_reduce_bean = 0
-var gt_increase_percent_bean = 0
 var gt_increase_bean = 0
-var fa_increase_percent_bean = 0
 var fa_increase_bean = 0
-var fa_reduce_percent_bean = 0
 var fa_reduce_bean = 0
 var sa_add_bean = 0
 # bean bgt
-var bgt_reduce_percent_bean = 0
 var bgt_reduce_bean = 0
-var bgt_increase_percent_bean = 0
 var bgt_increase_bean = 0
 #var sa_base_bean = 0
 
 # pumpkin
-var gt_reduce_percent_pumpkin = 0
 var gt_reduce_pumpkin = 0
-var gt_increase_percent_pumpkin = 0
 var gt_increase_pumpkin = 0
-var fa_increase_percent_pumpkin = 0
 var fa_increase_pumpkin = 0
-var fa_reduce_percent_pumpkin = 0
 var fa_reduce_pumpkin = 0
 var sa_add_pumpkin = 0
 #var sa_base_pumpkin = 0
 
 # tomato
-var gt_reduce_percent_tomato = 0
 var gt_reduce_tomato = 0
-var gt_increase_percent_tomato = 0
 var gt_increase_tomato = 0
-var fa_increase_percent_tomato = 0
 var fa_increase_tomato = 0
-var fa_reduce_percent_tomato = 0
 var fa_reduce_tomato = 0
 var sa_add_tomato = 0
 # tomato bgt
-var bgt_reduce_percent_tomato = 0
 var bgt_reduce_tomato = 0
-var bgt_increase_percent_tomato = 0
 var bgt_increase_tomato = 0
 #var sa_base_tomato = 0
 
@@ -393,71 +371,57 @@ func add_sa(crop_id: int, amount: int = 1) -> void:
 		9:
 			sa_total_tomato += amount
 
+## % 효과 적용: 배율 변수에 (1 + pct/100)을 곱한다. 예) +50% → ×1.5, -30% → ×0.7
+func _pct_apply(stat: String, pct: float) -> void:
+	set(stat, get(stat) * maxf(1.0 + pct / 100.0, 0.05))
+
+## % 효과 해제: 적용할 때 곱한 값으로 나눈다
+func _pct_remove(stat: String, pct: float) -> void:
+	set(stat, get(stat) / maxf(1.0 + pct / 100.0, 0.05))
+
+func _reset_multipliers() -> void:
+	fa_mult_all_plants = 1.0
+	for c in ["rice", "wheat", "cabbage", "grape", "onion", "corn", "bean", "pumpkin", "tomato"]:
+		set("fa_mult_" + c, 1.0)
+		set("gt_mult_" + c, 1.0)
+		if c in ["grape", "corn", "bean", "tomato"]:
+			set("bgt_mult_" + c, 1.0)
+
 func stat_refresh():
 	total_move_speed = clamp(base_move_speed + additional_move_speed - decrease_move_speed, 50, 1000) #(아이템으로 증가 가능한 벨류)
 	
-# rice
-	gt_total_rice = clamp((GT_BASE_RICE + gt_increase_rice - gt_reduce_rice) * \
-	clamp((1 + (gt_increase_percent_rice - gt_reduce_percent_rice)/100.0), 0, 5000), 0, 999999)
-	fa_total_rice = clamp((FA_BASE_RICE + fa_increase_rice - fa_reduce_rice) * \
-	clamp((1 + (fa_increase_percent_rice + fa_increase_percent_all_plants - fa_reduce_percent_rice)/100.0), 0, 5000), 0, 999999)
-	
+## 최종값 = (기본 + 고정 증감) × 배율들
+	# rice
+	gt_total_rice = clamp((GT_BASE_RICE + gt_increase_rice - gt_reduce_rice) * gt_mult_rice, 0.5, 999999.0)
+	fa_total_rice = maxi(int(round((FA_BASE_RICE + fa_increase_rice - fa_reduce_rice) * fa_mult_rice * fa_mult_all_plants)), 0)
 	# wheat
-	gt_total_wheat = clamp((GT_BASE_WHEAT + gt_increase_wheat - gt_reduce_wheat) * \
-	clamp((1 + (gt_increase_percent_wheat - gt_reduce_percent_wheat)/100.0), 0, 5000), 0, 999999)
-	fa_total_wheat = clamp((FA_BASE_WHEAT + fa_increase_wheat - fa_reduce_wheat) * \
-	clamp((1 + (fa_increase_percent_wheat + fa_increase_percent_all_plants - fa_reduce_percent_wheat)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_wheat = clamp((GT_BASE_WHEAT + gt_increase_wheat - gt_reduce_wheat) * gt_mult_wheat, 0.5, 999999.0)
+	fa_total_wheat = maxi(int(round((FA_BASE_WHEAT + fa_increase_wheat - fa_reduce_wheat) * fa_mult_wheat * fa_mult_all_plants)), 0)
 	# cabbage
-	gt_total_cabbage = clamp((GT_BASE_CABBAGE + gt_increase_cabbage - gt_reduce_cabbage) * \
-	clamp((1 + (gt_increase_percent_cabbage - gt_reduce_percent_cabbage)/100.0), 0, 5000), 0, 999999)
-	fa_total_cabbage = clamp((FA_BASE_CABBAGE + fa_increase_cabbage - fa_reduce_cabbage) * \
-	clamp((1 + (fa_increase_percent_cabbage + fa_increase_percent_all_plants - fa_reduce_percent_cabbage)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_cabbage = clamp((GT_BASE_CABBAGE + gt_increase_cabbage - gt_reduce_cabbage) * gt_mult_cabbage, 0.5, 999999.0)
+	fa_total_cabbage = maxi(int(round((FA_BASE_CABBAGE + fa_increase_cabbage - fa_reduce_cabbage) * fa_mult_cabbage * fa_mult_all_plants)), 0)
 	# grape
-	gt_total_grape = clamp((GT_BASE_GRAPE + gt_increase_grape - gt_reduce_grape) * \
-	clamp((1 + (gt_increase_percent_grape - gt_reduce_percent_grape)/100.0), 0, 5000), 0, 999999)
-	bgt_total_grape = clamp((BGT_BASE_GRAPE + bgt_increase_grape - bgt_reduce_grape) * \
-	clamp((1 + (bgt_increase_percent_grape - bgt_reduce_percent_grape)/100.0), 0, 5000), 0, 999999)
-	fa_total_grape = clamp((FA_BASE_GRAPE + fa_increase_grape - fa_reduce_grape) * \
-	clamp((1 + (fa_increase_percent_grape + fa_increase_percent_all_plants - fa_reduce_percent_grape)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_grape = clamp((GT_BASE_GRAPE + gt_increase_grape - gt_reduce_grape) * gt_mult_grape, 0.5, 999999.0)
+	bgt_total_grape = clamp((BGT_BASE_GRAPE + bgt_increase_grape - bgt_reduce_grape) * bgt_mult_grape, 0.5, 999999.0)
+	fa_total_grape = maxi(int(round((FA_BASE_GRAPE + fa_increase_grape - fa_reduce_grape) * fa_mult_grape * fa_mult_all_plants)), 0)
 	# onion
-	gt_total_onion = clamp((GT_BASE_ONION + gt_increase_onion - gt_reduce_onion) * \
-	clamp((1 + (gt_increase_percent_onion - gt_reduce_percent_onion)/100.0), 0, 5000), 0, 999999)
-	fa_total_onion = clamp((FA_BASE_ONION + fa_increase_onion - fa_reduce_onion) * \
-	clamp((1 + (fa_increase_percent_onion + fa_increase_percent_all_plants - fa_reduce_percent_onion)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_onion = clamp((GT_BASE_ONION + gt_increase_onion - gt_reduce_onion) * gt_mult_onion, 0.5, 999999.0)
+	fa_total_onion = maxi(int(round((FA_BASE_ONION + fa_increase_onion - fa_reduce_onion) * fa_mult_onion * fa_mult_all_plants)), 0)
 	# corn
-	gt_total_corn = clamp((GT_BASE_CORN + gt_increase_corn - gt_reduce_corn) * \
-	clamp((1 + (gt_increase_percent_corn - gt_reduce_percent_corn)/100.0), 0, 5000), 0, 999999)
-	bgt_total_corn = clamp((BGT_BASE_CORN + bgt_increase_corn - bgt_reduce_corn) * \
-	clamp((1 + (bgt_increase_percent_corn - bgt_reduce_percent_corn)/100.0), 0, 5000), 0, 999999)
-	fa_total_corn = clamp((FA_BASE_CORN + fa_increase_corn - fa_reduce_corn) * \
-	clamp((1 + (fa_increase_percent_corn + fa_increase_percent_all_plants - fa_reduce_percent_corn)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_corn = clamp((GT_BASE_CORN + gt_increase_corn - gt_reduce_corn) * gt_mult_corn, 0.5, 999999.0)
+	bgt_total_corn = clamp((BGT_BASE_CORN + bgt_increase_corn - bgt_reduce_corn) * bgt_mult_corn, 0.5, 999999.0)
+	fa_total_corn = maxi(int(round((FA_BASE_CORN + fa_increase_corn - fa_reduce_corn) * fa_mult_corn * fa_mult_all_plants)), 0)
 	# bean
-	gt_total_bean = clamp((GT_BASE_BEAN + gt_increase_bean - gt_reduce_bean) * \
-	clamp((1 + (gt_increase_percent_bean - gt_reduce_percent_bean)/100.0), 0, 5000), 0, 999999)
-	bgt_total_bean = clamp((BGT_BASE_BEAN + bgt_increase_bean - bgt_reduce_bean) * \
-	clamp((1 + (bgt_increase_percent_bean - bgt_reduce_percent_bean)/100.0), 0, 5000), 0, 999999)
-	fa_total_bean = clamp((FA_BASE_BEAN + fa_increase_bean - fa_reduce_bean) * \
-	clamp((1 + (fa_increase_percent_bean + fa_increase_percent_all_plants - fa_reduce_percent_bean)/100.0), 0, 5000), 0, 999999)
-	
-	# pumpkin 
-	gt_total_pumpkin = clamp((GT_BASE_PUMPKIN + gt_increase_pumpkin - gt_reduce_pumpkin) * \
-	clamp((1 + (gt_increase_percent_pumpkin - gt_reduce_percent_pumpkin)/100.0), 0, 5000), 0, 999999)
-	fa_total_pumpkin = clamp((FA_BASE_PUMPKIN + fa_increase_pumpkin - fa_reduce_pumpkin) * \
-	clamp((1 + (fa_increase_percent_pumpkin + fa_increase_percent_all_plants - fa_reduce_percent_pumpkin)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_bean = clamp((GT_BASE_BEAN + gt_increase_bean - gt_reduce_bean) * gt_mult_bean, 0.5, 999999.0)
+	bgt_total_bean = clamp((BGT_BASE_BEAN + bgt_increase_bean - bgt_reduce_bean) * bgt_mult_bean, 0.5, 999999.0)
+	fa_total_bean = maxi(int(round((FA_BASE_BEAN + fa_increase_bean - fa_reduce_bean) * fa_mult_bean * fa_mult_all_plants)), 0)
+	# pumpkin
+	gt_total_pumpkin = clamp((GT_BASE_PUMPKIN + gt_increase_pumpkin - gt_reduce_pumpkin) * gt_mult_pumpkin, 0.5, 999999.0)
+	fa_total_pumpkin = maxi(int(round((FA_BASE_PUMPKIN + fa_increase_pumpkin - fa_reduce_pumpkin) * fa_mult_pumpkin * fa_mult_all_plants)), 0)
 	# tomato
-	gt_total_tomato = clamp((GT_BASE_TOMATO + gt_increase_tomato - gt_reduce_tomato) * \
-	clamp((1 + (gt_increase_percent_tomato - gt_reduce_percent_tomato)/100.0), 0, 5000), 0, 999999)
-	bgt_total_tomato = clamp((BGT_BASE_TOMATO + bgt_increase_tomato - bgt_reduce_tomato) * \
-	clamp((1 + (bgt_increase_percent_tomato - bgt_reduce_percent_tomato)/100.0), 0, 5000), 0, 999999)
-	fa_total_tomato = clamp((FA_BASE_TOMATO + fa_increase_tomato - fa_reduce_tomato) * \
-	clamp((1 + (fa_increase_percent_tomato + fa_increase_percent_all_plants - fa_reduce_percent_tomato)/100.0), 0, 5000), 0, 999999)
-	
+	gt_total_tomato = clamp((GT_BASE_TOMATO + gt_increase_tomato - gt_reduce_tomato) * gt_mult_tomato, 0.5, 999999.0)
+	bgt_total_tomato = clamp((BGT_BASE_TOMATO + bgt_increase_tomato - bgt_reduce_tomato) * bgt_mult_tomato, 0.5, 999999.0)
+	fa_total_tomato = maxi(int(round((FA_BASE_TOMATO + fa_increase_tomato - fa_reduce_tomato) * fa_mult_tomato * fa_mult_all_plants)), 0)
 	# rice
 	da_total_rice = clamp(DA_BASE_RICE + da_increase_rice + da_add_all, 0, 999999)
 	
@@ -654,28 +618,81 @@ func next_morning():
 
 ### 라운드 클리어 작물 양 기준
 var current_round = 1
-var clear_requirments: Dictionary = {
-	1: 50,
-	2: 100,
-	3: 300,
-	4: 800,
-	5: 2000,
-	6: 6000,
-	7: 30000,
-	8: 100000,
-	9: 500000,
-	10: 2000000,
-	11: 5000000,
-	12: 20000000,
-	13: 50000000,
-	14: 99999999,
-	15: 100000000
-}
+## ================= 난이도 =================
+## 목표 금액표는 tools/balance_sim.py 로 계산한 값 (수입 중앙값 × 점점 오르는 비율)
+## 앞 난이도를 클리어하면 다음 난이도가 열린다
+const DIFFICULTIES: Array = [
+	{
+		"name": "이지",
+		"rounds": 15,
+		"goals": [
+			110, 150, 200, 290, 380, 500, 650, 850, 1100, 1400,
+			1800, 2300, 2800, 3600, 4500,
+		],
+	},
+	{
+		"name": "하드",
+		"rounds": 30,
+		"goals": [
+			130, 170, 220, 310, 390, 510, 640, 820, 1000, 1300,
+			1600, 2000, 2500, 3100, 3900, 4700, 5800, 7300, 8800, 11000,
+			13000, 16000, 20000, 24000, 29000, 35000, 43000, 51000, 63000, 76000,
+		],
+	},
+	{
+		"name": "도전",
+		"rounds": 45,
+		"goals": [
+			150, 190, 250, 340, 430, 550, 700, 880, 1100, 1400,
+			1700, 2100, 2600, 3200, 3900, 4800, 5900, 7300, 8800, 11000,
+			13000, 16000, 19000, 23000, 28000, 33000, 41000, 49000, 60000, 71000,
+			83000, 100000, 120000, 140000, 170000, 200000, 240000, 290000, 350000, 420000,
+			500000, 590000, 710000, 830000, 990000,
+		],
+	},
+]
+
+const SAVE_PATH := "user://save.cfg"
+var difficulty: int = 0          # 이번 판 난이도 (DIFFICULTIES 번호)
+var unlocked_difficulty: int = 0 # 열린 난이도 중 가장 높은 번호
+
+func get_max_round() -> int:
+	return DIFFICULTIES[difficulty]["rounds"]
+
+func get_difficulty_name() -> String:
+	return DIFFICULTIES[difficulty]["name"]
+
+## 그날 목표 금액
+func get_clear_requirement(round_num: int) -> int:
+	var goals: Array = DIFFICULTIES[difficulty]["goals"]
+	return goals[clampi(round_num - 1, 0, goals.size() - 1)]
+
+func is_final_round() -> bool:
+	return current_round >= get_max_round()
+
+## 마지막 날을 클리어했을 때 호출. 새로 열린 난이도 이름을 돌려준다 (없으면 "")
+func unlock_next_difficulty() -> String:
+	if difficulty == unlocked_difficulty and unlocked_difficulty < DIFFICULTIES.size() - 1:
+		unlocked_difficulty += 1
+		save_progress()
+		return DIFFICULTIES[unlocked_difficulty]["name"]
+	return ""
+
+func save_progress() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("progress", "unlocked_difficulty", unlocked_difficulty)
+	cfg.save(SAVE_PATH)
+
+func load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		unlocked_difficulty = cfg.get_value("progress", "unlocked_difficulty", 0)
 
 var round_clear = false
 
 func round_clear_check():
-	if current_gold < clear_requirments[current_round]:
+	if current_gold < get_clear_requirement(current_round):
 		print("라운드 클리어 실패")
 		round_clear = false
 	else:
@@ -752,16 +769,16 @@ func remove_item(item_id: int) -> void:
 	stat_refresh()
 func _apply_common_item(item_id: int) -> void:
 	match item_id:
-		1001: # 조개껍질 — 모든 작물 가격 + 10 G
-			fa_increase_rice += 10
-			fa_increase_wheat += 10
-			fa_increase_cabbage += 10
-			fa_increase_grape += 10
-			fa_increase_onion += 10
-			fa_increase_corn += 10
-			fa_increase_bean += 10
-			fa_increase_pumpkin += 10
-			fa_increase_tomato += 10
+		1001: # 조개껍질 — 모든 작물 가격 + 4 G
+			fa_increase_rice += 4
+			fa_increase_wheat += 4
+			fa_increase_cabbage += 4
+			fa_increase_grape += 4
+			fa_increase_onion += 4
+			fa_increase_corn += 4
+			fa_increase_bean += 4
+			fa_increase_pumpkin += 4
+			fa_increase_tomato += 4
 		1002: # 개똥 — 전체 작물 추가 수확 확률 + 10%, 작물 드랍 거리 + 30
 			da_chance_rice += 10
 			da_chance_wheat += 10
@@ -785,11 +802,11 @@ func _apply_common_item(item_id: int) -> void:
 			sa_add_cabbage += 1
 			sa_total_cabbage += 1
 		1006: # 시큼한 포도즙 — 포도 성장시간 가속 + 10%, 포도 씨앗 + 1개
-			bgt_reduce_percent_grape += 10
+			_pct_apply("bgt_mult_grape", -10)
 			sa_add_grape += 1
 			sa_total_grape += 1
 		1007: # 씁쓸한 양파즙 — 양파 성장시간 가속 + 20%, 양파 씨앗 + 1개
-			gt_reduce_percent_onion += 20
+			_pct_apply("gt_mult_onion", -20)
 			sa_add_onion += 1
 			sa_total_onion += 1
 		1008: # 옥수수 수염차 — 옥수수 가격 + 5 G, 옥수수 씨앗 + 1개
@@ -804,8 +821,8 @@ func _apply_common_item(item_id: int) -> void:
 			fa_increase_pumpkin += 15
 			sa_add_pumpkin += 1
 			sa_total_pumpkin += 1
-		1011: # 토마토 맛 토 — 토마토 성장시간 가속 + 10%, 토마토 씨앗 + 1개
-			bgt_reduce_percent_tomato += 10
+		1011: # 토마토 맛 토 — 토마토 성장시간 가속 + 20%, 토마토 씨앗 + 1개
+			_pct_apply("bgt_mult_tomato", -20)
 			sa_add_tomato += 1
 			sa_total_tomato += 1
 		1012: # 밀가루 — 밀 가격 + 10 G, 밀 씨앗 + 1개
@@ -813,40 +830,70 @@ func _apply_common_item(item_id: int) -> void:
 			sa_add_wheat += 1
 			sa_total_wheat += 1
 		1013: # 성장 가속제 — 전체 작물 수확시간 가속 + 20%
-			gt_reduce_percent_rice += 20
-			gt_reduce_percent_wheat += 20
-			gt_reduce_percent_cabbage += 20
-			gt_reduce_percent_grape += 20
-			gt_reduce_percent_onion += 20
-			gt_reduce_percent_corn += 20
-			gt_reduce_percent_bean += 20
-			gt_reduce_percent_pumpkin += 20
-			gt_reduce_percent_tomato += 20
+			_pct_apply("gt_mult_rice", -20)
+			_pct_apply("gt_mult_wheat", -20)
+			_pct_apply("gt_mult_cabbage", -20)
+			_pct_apply("gt_mult_grape", -20)
+			_pct_apply("gt_mult_onion", -20)
+			_pct_apply("gt_mult_corn", -20)
+			_pct_apply("gt_mult_bean", -20)
+			_pct_apply("gt_mult_pumpkin", -20)
+			_pct_apply("gt_mult_tomato", -20)
 		1014: # 식물 영양제 — 전체 작물 가격 + 50%
-			fa_increase_percent_all_plants += 50
-		1015: # 옥수수수수수 — 옥수수 가격 + 100%, 옥수수 성장시간 증가 + 400%
-			fa_increase_percent_corn += 100
-			bgt_increase_percent_corn += 400
+			_pct_apply("fa_mult_all_plants", 50)
+		1015: # 옥수수수수수 — 옥수수 가격 + 100%, 옥수수 성장시간 증가 + 30%
+			_pct_apply("fa_mult_corn", 100)
+			_pct_apply("bgt_mult_corn", 30)
 		1016: # 보리보리 쌀 — 쌀 추가 수확 + 1개
 			da_increase_rice += 1
-		1017: # 밀가루 봉투 — 밀 수확시간 가속 + 20%
-			gt_reduce_percent_wheat += 20
+		1017: # 밀가루 봉투 — 밀 수확시간 가속 + 35%
+			_pct_apply("gt_mult_wheat", -35)
 		1018: # 김치찌개 — 양배추 수확시간 가속 + 20%
-			gt_reduce_percent_cabbage += 20
+			_pct_apply("gt_mult_cabbage", -20)
+		1019: # 녹슨 물뿌리개 — 전체 작물 수확시간 가속 + 10%, 이동속도 + 30
+			_pct_apply("gt_mult_rice", -10)
+			_pct_apply("gt_mult_wheat", -10)
+			_pct_apply("gt_mult_cabbage", -10)
+			_pct_apply("gt_mult_grape", -10)
+			_pct_apply("gt_mult_onion", -10)
+			_pct_apply("gt_mult_corn", -10)
+			_pct_apply("gt_mult_bean", -10)
+			_pct_apply("gt_mult_pumpkin", -10)
+			_pct_apply("gt_mult_tomato", -10)
+			additional_move_speed += 30
+		1020: # 허수아비 — 쌀, 밀, 호박 추가 수확 확률 + 30%
+			da_chance_rice += 30
+			da_chance_wheat += 30
+			da_chance_pumpkin += 30
+		1021: # 포도 바구니 — 포도 가격 + 3 G, 포도 씨앗 + 1개
+			fa_increase_grape += 3
+			sa_add_grape += 1
+			sa_total_grape += 1
+		1022: # 케첩 한 방울 — 토마토 가격 + 3 G, 토마토 씨앗 + 1개
+			fa_increase_tomato += 3
+			sa_add_tomato += 1
+			sa_total_tomato += 1
+		1023: # 콩나물 시루 — 콩 씨앗 + 3개
+			sa_add_bean += 3
+			sa_total_bean += 3
+		1024: # 양파링 — 양파 가격 + 6 G, 양파 씨앗 + 1개
+			fa_increase_onion += 6
+			sa_add_onion += 1
+			sa_total_onion += 1
 		_:
 			push_error("등록되지 않은 Common 아이템입니다: %d" % item_id)
 func _remove_common_item(item_id: int) -> void:
 	match item_id:
 		1001: # 조개껍질
-			fa_increase_rice -= 10
-			fa_increase_wheat -= 10
-			fa_increase_cabbage -= 10
-			fa_increase_grape -= 10
-			fa_increase_onion -= 10
-			fa_increase_corn -= 10
-			fa_increase_bean -= 10
-			fa_increase_pumpkin -= 10
-			fa_increase_tomato -= 10
+			fa_increase_rice -= 4
+			fa_increase_wheat -= 4
+			fa_increase_cabbage -= 4
+			fa_increase_grape -= 4
+			fa_increase_onion -= 4
+			fa_increase_corn -= 4
+			fa_increase_bean -= 4
+			fa_increase_pumpkin -= 4
+			fa_increase_tomato -= 4
 		1002: # 개똥
 			da_chance_rice -= 10
 			da_chance_wheat -= 10
@@ -870,11 +917,11 @@ func _remove_common_item(item_id: int) -> void:
 			sa_add_cabbage -= 1
 			sa_total_cabbage = maxi(sa_total_cabbage - 1, 0)
 		1006: # 시큼한 포도즙
-			bgt_reduce_percent_grape -= 10
+			_pct_remove("bgt_mult_grape", -10)
 			sa_add_grape -= 1
 			sa_total_grape = maxi(sa_total_grape - 1, 0)
 		1007: # 씁쓸한 양파즙
-			gt_reduce_percent_onion -= 20
+			_pct_remove("gt_mult_onion", -20)
 			sa_add_onion -= 1
 			sa_total_onion = maxi(sa_total_onion - 1, 0)
 		1008: # 옥수수 수염차
@@ -890,7 +937,7 @@ func _remove_common_item(item_id: int) -> void:
 			sa_add_pumpkin -= 1
 			sa_total_pumpkin = maxi(sa_total_pumpkin - 1, 0)
 		1011: # 토마토 맛 토
-			bgt_reduce_percent_tomato -= 10
+			_pct_remove("bgt_mult_tomato", -20)
 			sa_add_tomato -= 1
 			sa_total_tomato = maxi(sa_total_tomato - 1, 0)
 		1012: # 밀가루
@@ -898,26 +945,56 @@ func _remove_common_item(item_id: int) -> void:
 			sa_add_wheat -= 1
 			sa_total_wheat = maxi(sa_total_wheat - 1, 0)
 		1013: # 성장 가속제
-			gt_reduce_percent_rice -= 20
-			gt_reduce_percent_wheat -= 20
-			gt_reduce_percent_cabbage -= 20
-			gt_reduce_percent_grape -= 20
-			gt_reduce_percent_onion -= 20
-			gt_reduce_percent_corn -= 20
-			gt_reduce_percent_bean -= 20
-			gt_reduce_percent_pumpkin -= 20
-			gt_reduce_percent_tomato -= 20
+			_pct_remove("gt_mult_rice", -20)
+			_pct_remove("gt_mult_wheat", -20)
+			_pct_remove("gt_mult_cabbage", -20)
+			_pct_remove("gt_mult_grape", -20)
+			_pct_remove("gt_mult_onion", -20)
+			_pct_remove("gt_mult_corn", -20)
+			_pct_remove("gt_mult_bean", -20)
+			_pct_remove("gt_mult_pumpkin", -20)
+			_pct_remove("gt_mult_tomato", -20)
 		1014: # 식물 영양제
-			fa_increase_percent_all_plants -= 50
+			_pct_remove("fa_mult_all_plants", 50)
 		1015: # 옥수수수수수
-			fa_increase_percent_corn -= 100
-			bgt_increase_percent_corn -= 400
+			_pct_remove("fa_mult_corn", 100)
+			_pct_remove("bgt_mult_corn", 30)
 		1016: # 보리보리 쌀
 			da_increase_rice -= 1
 		1017: # 밀가루 봉투
-			gt_reduce_percent_wheat -= 20
+			_pct_remove("gt_mult_wheat", -35)
 		1018: # 김치찌개
-			gt_reduce_percent_cabbage -= 20
+			_pct_remove("gt_mult_cabbage", -20)
+		1019: # 녹슨 물뿌리개
+			_pct_remove("gt_mult_rice", -10)
+			_pct_remove("gt_mult_wheat", -10)
+			_pct_remove("gt_mult_cabbage", -10)
+			_pct_remove("gt_mult_grape", -10)
+			_pct_remove("gt_mult_onion", -10)
+			_pct_remove("gt_mult_corn", -10)
+			_pct_remove("gt_mult_bean", -10)
+			_pct_remove("gt_mult_pumpkin", -10)
+			_pct_remove("gt_mult_tomato", -10)
+			additional_move_speed -= 30
+		1020: # 허수아비
+			da_chance_rice -= 30
+			da_chance_wheat -= 30
+			da_chance_pumpkin -= 30
+		1021: # 포도 바구니
+			fa_increase_grape -= 3
+			sa_add_grape -= 1
+			sa_total_grape = maxi(sa_total_grape - 1, 0)
+		1022: # 케첩 한 방울
+			fa_increase_tomato -= 3
+			sa_add_tomato -= 1
+			sa_total_tomato = maxi(sa_total_tomato - 1, 0)
+		1023: # 콩나물 시루
+			sa_add_bean -= 3
+			sa_total_bean = maxi(sa_total_bean - 3, 0)
+		1024: # 양파링
+			fa_increase_onion -= 6
+			sa_add_onion -= 1
+			sa_total_onion = maxi(sa_total_onion - 1, 0)
 		_:
 			push_error("등록되지 않은 Common 아이템입니다: %d" % item_id)
 			
@@ -926,56 +1003,56 @@ func _apply_rare_item(item_id: int) -> void:
 		2001: # 날개달린 신발 — 이동속도 + 100, 아이템 보상 희귀도 Lv + 1
 			additional_move_speed += 100
 			reward_level += 1
-		2002: # 갈대 피리 — 쌀 수확시간 가속 + 10%, 밀 수확시간 가속 + 10%
-			gt_reduce_percent_rice += 10
-			gt_reduce_percent_wheat += 10
+		2002: # 갈대 피리 — 쌀 수확시간 가속 + 25%, 밀 수확시간 가속 + 25%
+			_pct_apply("gt_mult_rice", -25)
+			_pct_apply("gt_mult_wheat", -25)
 		2003: # 곰팡이 핀 빵 — 작물 드랍 거리 - 50, 아이템 보상 희귀도 Lv + 1
 			drop_item_distance_decrease += 50
 			reward_level += 1
 		2004: # 콩밥 — 쌀 가격 + 30%, 쌀 수확시간 가속 + 10초, 콩 가격 + 10%, 콩 성장시간 가속 + 5초
-			fa_increase_percent_rice += 30
+			_pct_apply("fa_mult_rice", 30)
 			gt_reduce_rice += 10
-			fa_increase_percent_bean += 10
+			_pct_apply("fa_mult_bean", 10)
 			gt_reduce_bean += 5
 		2005: # 쌀벌레 한마리 — 쌀 수확시간 가속 + 70%, 쌀 가격 - 25%, 쌀 씨앗 + 2개
-			gt_reduce_percent_rice += 70
-			fa_reduce_percent_rice += 25
+			_pct_apply("gt_mult_rice", -70)
+			_pct_apply("fa_mult_rice", -25)
 			sa_add_rice += 2
 			sa_total_rice += 2
 		2006: # 밀짚모자 — 밀 가격 + 100%
-			fa_increase_percent_wheat += 100
+			_pct_apply("fa_mult_wheat", 100)
 		2007: # 고소한 콩가루 — 콩 가격 + 200%
-			fa_increase_percent_bean += 200
-		2008: # 강한 중력 — 작물 드랍 거리 - 200, 이동속도 - 200
+			_pct_apply("fa_mult_bean", 200)
+		2008: # 강한 중력 — 작물 드랍 거리 - 200, 이동속도 - 60
 			drop_item_distance_decrease += 200
-			decrease_move_speed += 200
+			decrease_move_speed += 60
 		2009: # 쌀가마니 — 쌀 씨앗 + 2개, 쌀 가격 + 200%
 			sa_add_rice += 2
 			sa_total_rice += 2
-			fa_increase_percent_rice += 200
+			_pct_apply("fa_mult_rice", 200)
 		2010: # 재활용 양배추 — 양배추 씨앗 + 3개, 양배추 수확시간 가속 + 50%
 			sa_add_cabbage += 3
 			sa_total_cabbage += 3
-			gt_reduce_percent_cabbage += 50
+			_pct_apply("gt_mult_cabbage", -50)
 		2011: # 까도까도 양파 — 양파 씨앗 + 6개, 양파 외 작물 가격 - 30%
 			sa_add_onion += 6
 			sa_total_onion += 6
-			fa_reduce_percent_rice += 30
-			fa_reduce_percent_wheat += 30
-			fa_reduce_percent_cabbage += 30
-			fa_reduce_percent_grape += 30
-			fa_reduce_percent_corn += 30
-			fa_reduce_percent_bean += 30
-			fa_reduce_percent_pumpkin += 30
-			fa_reduce_percent_tomato += 30
+			_pct_apply("fa_mult_rice", -30)
+			_pct_apply("fa_mult_wheat", -30)
+			_pct_apply("fa_mult_cabbage", -30)
+			_pct_apply("fa_mult_grape", -30)
+			_pct_apply("fa_mult_corn", -30)
+			_pct_apply("fa_mult_bean", -30)
+			_pct_apply("fa_mult_pumpkin", -30)
+			_pct_apply("fa_mult_tomato", -30)
 		2012: # 나는 포도 도둑 — 포도 씨앗 + 10개, 포도 수확시간 증가 + 100%
 			sa_add_grape += 10
 			sa_total_grape += 10
-			gt_increase_percent_grape += 100
+			_pct_apply("gt_mult_grape", 100)
 		2013: # 옥수수를 심어 — 옥수수 씨앗 + 4개, 옥수수 성장시간 가속 + 50%
 			sa_add_corn += 4
 			sa_total_corn += 4
-			bgt_reduce_percent_corn += 50
+			_pct_apply("bgt_mult_corn", -50)
 		2014: # 콩알탄 — 콩 추가 수확 + 2개, 작물 드랍 거리 + 500
 			da_increase_bean += 2
 			drop_item_distance_increase += 500
@@ -984,17 +1061,17 @@ func _apply_rare_item(item_id: int) -> void:
 			sa_total_pumpkin += 3
 			da_increase_pumpkin += 1
 		2016: # 에너지드링크 — 전체 작물 가격 + 50%
-			fa_increase_percent_all_plants += 50
+			_pct_apply("fa_mult_all_plants", 50)
 		2017: # 슈퍼드링크 — 전체 작물 성장시간 가속 + 20%, 이동속도 + 100
-			gt_reduce_percent_rice += 20
-			gt_reduce_percent_wheat += 20
-			gt_reduce_percent_cabbage += 20
-			gt_reduce_percent_onion += 20
-			gt_reduce_percent_pumpkin += 20
-			bgt_reduce_percent_grape += 20
-			bgt_reduce_percent_corn += 20
-			bgt_reduce_percent_bean += 20
-			bgt_reduce_percent_tomato += 20
+			_pct_apply("gt_mult_rice", -20)
+			_pct_apply("gt_mult_wheat", -20)
+			_pct_apply("gt_mult_cabbage", -20)
+			_pct_apply("gt_mult_onion", -20)
+			_pct_apply("gt_mult_pumpkin", -20)
+			_pct_apply("bgt_mult_grape", -20)
+			_pct_apply("bgt_mult_corn", -20)
+			_pct_apply("bgt_mult_bean", -20)
+			_pct_apply("bgt_mult_tomato", -20)
 			additional_move_speed += 100
 		2018: # 행운의 삽 — 전체 작물 추가 수확 확률 + 50%
 			da_chance_rice += 50
@@ -1006,6 +1083,18 @@ func _apply_rare_item(item_id: int) -> void:
 			da_chance_bean += 50
 			da_chance_pumpkin += 50
 			da_chance_tomato += 50
+		2019: # 비료 포대 — 전체 작물 가격 + 30%, 이동속도 - 50
+			_pct_apply("fa_mult_all_plants", 30)
+			decrease_move_speed += 50
+		2020: # 호박 마차 — 호박 씨앗 + 3개, 호박 수확시간 증가 + 20%
+			sa_add_pumpkin += 3
+			sa_total_pumpkin += 3
+			_pct_apply("gt_mult_pumpkin", 20)
+		2021: # 팝콘 기계 — 옥수수 추가 수확 + 2개, 옥수수 가격 - 30%
+			da_increase_corn += 2
+			_pct_apply("fa_mult_corn", -30)
+		2022: # 양배추 롤 — 양배추 가격 + 150%
+			_pct_apply("fa_mult_cabbage", 150)
 		_:
 			push_error("등록되지 않은 Rare 아이템입니다: %d" % item_id)
 			
@@ -1015,55 +1104,55 @@ func _remove_rare_item(item_id: int) -> void:
 			additional_move_speed -= 100
 			reward_level -= 1
 		2002: # 갈대 피리
-			gt_reduce_percent_rice -= 10
-			gt_reduce_percent_wheat -= 10
+			_pct_remove("gt_mult_rice", -25)
+			_pct_remove("gt_mult_wheat", -25)
 		2003: # 곰팡이 핀 빵
 			drop_item_distance_decrease -= 50
 			reward_level -= 1
 		2004: # 콩밥
-			fa_increase_percent_rice -= 30
+			_pct_remove("fa_mult_rice", 30)
 			gt_reduce_rice -= 10
-			fa_increase_percent_bean -= 10
+			_pct_remove("fa_mult_bean", 10)
 			gt_reduce_bean -= 5
 		2005: # 쌀벌레 한마리
-			gt_reduce_percent_rice -= 70
-			fa_reduce_percent_rice -= 25
+			_pct_remove("gt_mult_rice", -70)
+			_pct_remove("fa_mult_rice", -25)
 			sa_add_rice -= 2
 			sa_total_rice = maxi(sa_total_rice - 2, 0)
 		2006: # 밀짚모자
-			fa_increase_percent_wheat -= 100
+			_pct_remove("fa_mult_wheat", 100)
 		2007: # 고소한 콩가루
-			fa_increase_percent_bean -= 200
+			_pct_remove("fa_mult_bean", 200)
 		2008: # 강한 중력
 			drop_item_distance_decrease -= 200
-			decrease_move_speed -= 200
+			decrease_move_speed -= 60
 		2009: # 쌀가마니
 			sa_add_rice -= 2
 			sa_total_rice = maxi(sa_total_rice - 2, 0)
-			fa_increase_percent_rice -= 200
+			_pct_remove("fa_mult_rice", 200)
 		2010: # 재활용 양배추
 			sa_add_cabbage -= 3
 			sa_total_cabbage = maxi(sa_total_cabbage - 3, 0)
-			gt_reduce_percent_cabbage -= 50
+			_pct_remove("gt_mult_cabbage", -50)
 		2011: # 까도까도 양파
 			sa_add_onion -= 6
 			sa_total_onion = maxi(sa_total_onion - 6, 0)
-			fa_reduce_percent_rice -= 30
-			fa_reduce_percent_wheat -= 30
-			fa_reduce_percent_cabbage -= 30
-			fa_reduce_percent_grape -= 30
-			fa_reduce_percent_corn -= 30
-			fa_reduce_percent_bean -= 30
-			fa_reduce_percent_pumpkin -= 30
-			fa_reduce_percent_tomato -= 30
+			_pct_remove("fa_mult_rice", -30)
+			_pct_remove("fa_mult_wheat", -30)
+			_pct_remove("fa_mult_cabbage", -30)
+			_pct_remove("fa_mult_grape", -30)
+			_pct_remove("fa_mult_corn", -30)
+			_pct_remove("fa_mult_bean", -30)
+			_pct_remove("fa_mult_pumpkin", -30)
+			_pct_remove("fa_mult_tomato", -30)
 		2012: # 나는 포도 도둑
 			sa_add_grape -= 10
 			sa_total_grape = maxi(sa_total_grape - 10, 0)
-			gt_increase_percent_grape -= 100
+			_pct_remove("gt_mult_grape", 100)
 		2013: # 옥수수를 심어
 			sa_add_corn -= 4
 			sa_total_corn = maxi(sa_total_corn - 4, 0)
-			bgt_reduce_percent_corn -= 50
+			_pct_remove("bgt_mult_corn", -50)
 		2014: # 콩알탄
 			da_increase_bean -= 2
 			drop_item_distance_increase -= 500
@@ -1072,17 +1161,17 @@ func _remove_rare_item(item_id: int) -> void:
 			sa_total_pumpkin = maxi(sa_total_pumpkin - 3, 0)
 			da_increase_pumpkin -= 1
 		2016: # 에너지드링크
-			fa_increase_percent_all_plants -= 50
+			_pct_remove("fa_mult_all_plants", 50)
 		2017: # 슈퍼드링크
-			gt_reduce_percent_rice -= 20
-			gt_reduce_percent_wheat -= 20
-			gt_reduce_percent_cabbage -= 20
-			gt_reduce_percent_onion -= 20
-			gt_reduce_percent_pumpkin -= 20
-			bgt_reduce_percent_grape -= 20
-			bgt_reduce_percent_corn -= 20
-			bgt_reduce_percent_bean -= 20
-			bgt_reduce_percent_tomato -= 20
+			_pct_remove("gt_mult_rice", -20)
+			_pct_remove("gt_mult_wheat", -20)
+			_pct_remove("gt_mult_cabbage", -20)
+			_pct_remove("gt_mult_onion", -20)
+			_pct_remove("gt_mult_pumpkin", -20)
+			_pct_remove("bgt_mult_grape", -20)
+			_pct_remove("bgt_mult_corn", -20)
+			_pct_remove("bgt_mult_bean", -20)
+			_pct_remove("bgt_mult_tomato", -20)
 			additional_move_speed -= 100
 		2018: # 행운의 삽
 			da_chance_rice -= 50
@@ -1094,6 +1183,18 @@ func _remove_rare_item(item_id: int) -> void:
 			da_chance_bean -= 50
 			da_chance_pumpkin -= 50
 			da_chance_tomato -= 50
+		2019: # 비료 포대
+			_pct_remove("fa_mult_all_plants", 30)
+			decrease_move_speed -= 50
+		2020: # 호박 마차
+			sa_add_pumpkin -= 3
+			sa_total_pumpkin = maxi(sa_total_pumpkin - 3, 0)
+			_pct_remove("gt_mult_pumpkin", 20)
+		2021: # 팝콘 기계
+			da_increase_corn -= 2
+			_pct_remove("fa_mult_corn", -30)
+		2022: # 양배추 롤
+			_pct_remove("fa_mult_cabbage", 150)
 		_:
 			push_error("등록되지 않은 Rare 아이템입니다: %d" % item_id)
 			
@@ -1105,31 +1206,63 @@ func _apply_epic_item(item_id: int) -> void:
 		3002: # 떡케이크 — 쌀 씨앗 + 3개, 쌀 가격 + 300%
 			sa_add_rice += 3
 			sa_total_rice += 3
-			fa_increase_percent_rice += 300
+			_pct_apply("fa_mult_rice", 300)
 		3003: # 지푸라기 인형 — 밀 추가 수확 + 3개
 			da_increase_wheat += 3
 		3004: # 김치 — 양배추 수확시간 가속 + 60%, 양배추 가격 + 300%
-			gt_reduce_percent_cabbage += 60
-			fa_increase_percent_cabbage += 300
+			_pct_apply("gt_mult_cabbage", -60)
+			_pct_apply("fa_mult_cabbage", 300)
 		3005: # 포도알 부자 — 포도 추가 수확 + 7개, 포도 가격 - 30%
 			da_increase_grape += 7
-			fa_reduce_percent_grape += 30
+			_pct_apply("fa_mult_grape", -30)
 		3006: # 갑옷입은 양파 — 양파 가격 + 1000%, 양파 성장시간 증가 + 300%
-			fa_increase_percent_onion += 1000
-			gt_increase_percent_onion += 300
-		3007: # 흰수염 옥수수 — 옥수수 추가 수확 + 2개, 옥수수 가격 + 100 G
+			_pct_apply("fa_mult_onion", 1000)
+			_pct_apply("gt_mult_onion", 300)
+		3007: # 흰수염 옥수수 — 옥수수 추가 수확 + 2개, 옥수수 가격 + 40 G
 			da_increase_corn += 2
-			fa_increase_corn += 100
+			fa_increase_corn += 40
 		3008: # 너무많은 콩 — 콩 추가 수확 + 3개, 콩 성장시간 가속 + 5초
 			da_increase_bean += 3
 			bgt_reduce_bean += 5
-		3009: # 펌킨킹 — 호박 씨앗 + 2개, 호박 가격 + 1000%
-			sa_add_pumpkin += 2
-			sa_total_pumpkin += 2
-			fa_increase_percent_pumpkin += 1000
+		3009: # 펌킨킹 — 호박 씨앗 + 1개, 호박 가격 + 300%
+			sa_add_pumpkin += 1
+			sa_total_pumpkin += 1
+			_pct_apply("fa_mult_pumpkin", 300)
 		3010: # 토 맛 토마토 — 토마토 수확시간 가속 + 60%, 토마토 추가 수확 + 2개
-			gt_reduce_percent_tomato += 60
+			_pct_apply("gt_mult_tomato", -60)
 			da_increase_tomato += 2
+		3011: # 황금 쌀알 — 쌀 가격 + 400%, 쌀 수확시간 증가 + 20%
+			_pct_apply("fa_mult_rice", 400)
+			_pct_apply("gt_mult_rice", 20)
+		3012: # 농부의 일기장 — 모든 작물 씨앗 + 1개
+			sa_add_rice += 1
+			sa_total_rice += 1
+			sa_add_wheat += 1
+			sa_total_wheat += 1
+			sa_add_cabbage += 1
+			sa_total_cabbage += 1
+			sa_add_grape += 1
+			sa_total_grape += 1
+			sa_add_onion += 1
+			sa_total_onion += 1
+			sa_add_corn += 1
+			sa_total_corn += 1
+			sa_add_bean += 1
+			sa_total_bean += 1
+			sa_add_pumpkin += 1
+			sa_total_pumpkin += 1
+			sa_add_tomato += 1
+			sa_total_tomato += 1
+		3013: # 하늘까지 콩나무 — 콩 추가 수확 + 5개, 콩 외 작물 수확시간 증가 + 20%
+			da_increase_bean += 5
+			_pct_apply("gt_mult_rice", 20)
+			_pct_apply("gt_mult_wheat", 20)
+			_pct_apply("gt_mult_cabbage", 20)
+			_pct_apply("gt_mult_grape", 20)
+			_pct_apply("gt_mult_onion", 20)
+			_pct_apply("gt_mult_corn", 20)
+			_pct_apply("gt_mult_pumpkin", 20)
+			_pct_apply("gt_mult_tomato", 20)
 		_:
 			push_error("등록되지 않은 Epic 아이템입니다: %d" % item_id)
 			
@@ -1141,46 +1274,108 @@ func _remove_epic_item(item_id: int) -> void:
 		3002: # 떡케이크
 			sa_add_rice -= 3
 			sa_total_rice = maxi(sa_total_rice - 3, 0)
-			fa_increase_percent_rice -= 300
+			_pct_remove("fa_mult_rice", 300)
 		3003: # 지푸라기 인형
 			da_increase_wheat -= 3
 		3004: # 김치
-			gt_reduce_percent_cabbage -= 60
-			fa_increase_percent_cabbage -= 300
+			_pct_remove("gt_mult_cabbage", -60)
+			_pct_remove("fa_mult_cabbage", 300)
 		3005: # 포도알 부자
 			da_increase_grape -= 7
-			fa_reduce_percent_grape -= 30
+			_pct_remove("fa_mult_grape", -30)
 		3006: # 갑옷입은 양파
-			fa_increase_percent_onion -= 1000
-			gt_increase_percent_onion -= 300
+			_pct_remove("fa_mult_onion", 1000)
+			_pct_remove("gt_mult_onion", 300)
 		3007: # 흰수염 옥수수
 			da_increase_corn -= 2
-			fa_increase_corn -= 100
+			fa_increase_corn -= 40
 		3008: # 너무많은 콩
 			da_increase_bean -= 3
 			bgt_reduce_bean -= 5
 		3009: # 펌킨킹
-			sa_add_pumpkin -= 2
-			sa_total_pumpkin = maxi(sa_total_pumpkin - 2, 0)
-			fa_increase_percent_pumpkin -= 1000
+			sa_add_pumpkin -= 1
+			sa_total_pumpkin = maxi(sa_total_pumpkin - 1, 0)
+			_pct_remove("fa_mult_pumpkin", 300)
 		3010: # 토 맛 토마토
-			gt_reduce_percent_tomato -= 60
+			_pct_remove("gt_mult_tomato", -60)
 			da_increase_tomato -= 2
+		3011: # 황금 쌀알
+			_pct_remove("fa_mult_rice", 400)
+			_pct_remove("gt_mult_rice", 20)
+		3012: # 농부의 일기장
+			sa_add_rice -= 1
+			sa_total_rice = maxi(sa_total_rice - 1, 0)
+			sa_add_wheat -= 1
+			sa_total_wheat = maxi(sa_total_wheat - 1, 0)
+			sa_add_cabbage -= 1
+			sa_total_cabbage = maxi(sa_total_cabbage - 1, 0)
+			sa_add_grape -= 1
+			sa_total_grape = maxi(sa_total_grape - 1, 0)
+			sa_add_onion -= 1
+			sa_total_onion = maxi(sa_total_onion - 1, 0)
+			sa_add_corn -= 1
+			sa_total_corn = maxi(sa_total_corn - 1, 0)
+			sa_add_bean -= 1
+			sa_total_bean = maxi(sa_total_bean - 1, 0)
+			sa_add_pumpkin -= 1
+			sa_total_pumpkin = maxi(sa_total_pumpkin - 1, 0)
+			sa_add_tomato -= 1
+			sa_total_tomato = maxi(sa_total_tomato - 1, 0)
+		3013: # 하늘까지 콩나무
+			da_increase_bean -= 5
+			_pct_remove("gt_mult_rice", 20)
+			_pct_remove("gt_mult_wheat", 20)
+			_pct_remove("gt_mult_cabbage", 20)
+			_pct_remove("gt_mult_grape", 20)
+			_pct_remove("gt_mult_onion", 20)
+			_pct_remove("gt_mult_corn", 20)
+			_pct_remove("gt_mult_pumpkin", 20)
+			_pct_remove("gt_mult_tomato", 20)
 		_:
 			push_error("등록되지 않은 Epic 아이템입니다: %d" % item_id)
 			
 func _apply_unique_item(item_id: int) -> void:
 	match item_id:
 		4001: # 이기적인 양파 — 양파 가격 + 1000%, 다른 작물 가격 - 30%
-			fa_increase_percent_onion += 1000
-			fa_reduce_percent_rice += 30
-			fa_reduce_percent_wheat += 30
-			fa_reduce_percent_cabbage += 30
-			fa_reduce_percent_grape += 30
-			fa_reduce_percent_corn += 30
-			fa_reduce_percent_bean += 30
-			fa_reduce_percent_pumpkin += 30
-			fa_reduce_percent_tomato += 30
+			_pct_apply("fa_mult_onion", 1000)
+			_pct_apply("fa_mult_rice", -30)
+			_pct_apply("fa_mult_wheat", -30)
+			_pct_apply("fa_mult_cabbage", -30)
+			_pct_apply("fa_mult_grape", -30)
+			_pct_apply("fa_mult_corn", -30)
+			_pct_apply("fa_mult_bean", -30)
+			_pct_apply("fa_mult_pumpkin", -30)
+			_pct_apply("fa_mult_tomato", -30)
+		4002: # 왕관 쓴 호박 — 호박 가격 + 2000%, 호박 외 작물 씨앗 - 1개
+			_pct_apply("fa_mult_pumpkin", 2000)
+			sa_add_rice -= 1
+			sa_total_rice = maxi(sa_total_rice - 1, 0)
+			sa_add_wheat -= 1
+			sa_total_wheat = maxi(sa_total_wheat - 1, 0)
+			sa_add_cabbage -= 1
+			sa_total_cabbage = maxi(sa_total_cabbage - 1, 0)
+			sa_add_grape -= 1
+			sa_total_grape = maxi(sa_total_grape - 1, 0)
+			sa_add_onion -= 1
+			sa_total_onion = maxi(sa_total_onion - 1, 0)
+			sa_add_corn -= 1
+			sa_total_corn = maxi(sa_total_corn - 1, 0)
+			sa_add_bean -= 1
+			sa_total_bean = maxi(sa_total_bean - 1, 0)
+			sa_add_tomato -= 1
+			sa_total_tomato = maxi(sa_total_tomato - 1, 0)
+		4003: # 토마토 군단장 — 토마토 씨앗 + 10개, 토마토 가격 + 100%, 토마토 외 작물 가격 - 25%
+			sa_add_tomato += 10
+			sa_total_tomato += 10
+			_pct_apply("fa_mult_tomato", 100)
+			_pct_apply("fa_mult_rice", -25)
+			_pct_apply("fa_mult_wheat", -25)
+			_pct_apply("fa_mult_cabbage", -25)
+			_pct_apply("fa_mult_grape", -25)
+			_pct_apply("fa_mult_onion", -25)
+			_pct_apply("fa_mult_corn", -25)
+			_pct_apply("fa_mult_bean", -25)
+			_pct_apply("fa_mult_pumpkin", -25)
 		_:
 			push_error("등록되지 않은 Unique 아이템입니다: %d" % item_id)
 
@@ -1188,15 +1383,45 @@ func _apply_unique_item(item_id: int) -> void:
 func _remove_unique_item(item_id: int) -> void:
 	match item_id:
 		4001: # 이기적인 양파
-			fa_increase_percent_onion -= 1000
-			fa_reduce_percent_rice -= 30
-			fa_reduce_percent_wheat -= 30
-			fa_reduce_percent_cabbage -= 30
-			fa_reduce_percent_grape -= 30
-			fa_reduce_percent_corn -= 30
-			fa_reduce_percent_bean -= 30
-			fa_reduce_percent_pumpkin -= 30
-			fa_reduce_percent_tomato -= 30
+			_pct_remove("fa_mult_onion", 1000)
+			_pct_remove("fa_mult_rice", -30)
+			_pct_remove("fa_mult_wheat", -30)
+			_pct_remove("fa_mult_cabbage", -30)
+			_pct_remove("fa_mult_grape", -30)
+			_pct_remove("fa_mult_corn", -30)
+			_pct_remove("fa_mult_bean", -30)
+			_pct_remove("fa_mult_pumpkin", -30)
+			_pct_remove("fa_mult_tomato", -30)
+		4002: # 왕관 쓴 호박
+			_pct_remove("fa_mult_pumpkin", 2000)
+			sa_add_rice += 1
+			sa_total_rice += 1
+			sa_add_wheat += 1
+			sa_total_wheat += 1
+			sa_add_cabbage += 1
+			sa_total_cabbage += 1
+			sa_add_grape += 1
+			sa_total_grape += 1
+			sa_add_onion += 1
+			sa_total_onion += 1
+			sa_add_corn += 1
+			sa_total_corn += 1
+			sa_add_bean += 1
+			sa_total_bean += 1
+			sa_add_tomato += 1
+			sa_total_tomato += 1
+		4003: # 토마토 군단장
+			sa_add_tomato -= 10
+			sa_total_tomato = maxi(sa_total_tomato - 10, 0)
+			_pct_remove("fa_mult_tomato", 100)
+			_pct_remove("fa_mult_rice", -25)
+			_pct_remove("fa_mult_wheat", -25)
+			_pct_remove("fa_mult_cabbage", -25)
+			_pct_remove("fa_mult_grape", -25)
+			_pct_remove("fa_mult_onion", -25)
+			_pct_remove("fa_mult_corn", -25)
+			_pct_remove("fa_mult_bean", -25)
+			_pct_remove("fa_mult_pumpkin", -25)
 		_:
 			push_error("등록되지 않은 Unique 아이템입니다: %d" % item_id)
 	
@@ -1275,11 +1500,9 @@ func reset_for_new_game() -> void:
 	drop_item_distance_total = 0
 
 	# 전체 작물 공용
-	gt_reduce_percent_all_plants = 0
 	gt_reduce_all_plants = 0
-	gt_increase_percent_all_plants = 0
 	gt_increase_all_plants = 0
-	fa_increase_percent_all_plants = 0
+	_reset_multipliers()
 	da_add_all = 0
 	item_reward_chance = 1
 
@@ -1298,13 +1521,9 @@ func _reset_all_crop_stats() -> void:
 	for c in crops:
 		set("da_chance_" + c, 0)
 		set("da_increase_" + c, 0)
-		set("gt_reduce_percent_" + c, 0)
 		set("gt_reduce_" + c, 0)
-		set("gt_increase_percent_" + c, 0)
 		set("gt_increase_" + c, 0)
-		set("fa_increase_percent_" + c, 0)
 		set("fa_increase_" + c, 0)
-		set("fa_reduce_percent_" + c, 0)
 		set("fa_reduce_" + c, 0)
 		set("sa_add_" + c, 0)
 		set("sa_total_" + c, 2)
@@ -1312,9 +1531,7 @@ func _reset_all_crop_stats() -> void:
 	# bgt 계열이 있는 작물만 별도 처리
 	var bgt_crops = ["grape", "corn", "bean", "tomato"]
 	for c in bgt_crops:
-		set("bgt_reduce_percent_" + c, 0)
 		set("bgt_reduce_" + c, 0)
-		set("bgt_increase_percent_" + c, 0)
 		set("bgt_increase_" + c, 0)
 	stat_refresh()
 

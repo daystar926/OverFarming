@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 3013
+item_name = "하늘까지 콩나무"
+item_option = "콩 추가 수확 + 5개
+콩 외 작물 수확시간 증가 + 20%"
+discription = "콩나무가 햇빛을 다 가려 버렸다"
+rarity = 2
+metadata/_custom_type_script = "uid://tovn75rtg33v"

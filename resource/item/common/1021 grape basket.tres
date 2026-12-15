@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 1021
+item_name = "포도 바구니"
+item_option = "포도 가격 + 3 G
+포도 씨앗 + 1개"
+discription = "바구니 바닥에 포도알이 하나 굴러다닌다"
+rarity = 0
+metadata/_custom_type_script = "uid://tovn75rtg33v"

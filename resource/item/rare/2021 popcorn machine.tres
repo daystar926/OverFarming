@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 2021
+item_name = "팝콘 기계"
+item_option = "옥수수 추가 수확 + 2개
+옥수수 가격 - 30%"
+discription = "팡! 팡! 옥수수가 튀어나온다"
+rarity = 1
+metadata/_custom_type_script = "uid://tovn75rtg33v"

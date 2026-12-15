@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 1023
+item_name = "콩나물 시루"
+item_option = "콩 씨앗 + 3개"
+discription = "물만 줬는데 콩이 쑥쑥"
+rarity = 0
+metadata/_custom_type_script = "uid://tovn75rtg33v"

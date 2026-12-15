@@ -8,7 +8,7 @@ script = ExtResource("1_fl0bj")
 item_id = 2008
 item_name = "강한 중력"
 item_option = "작물 드랍 거리 - 200
-이동속도 - 200"
+이동속도 - 60"
 discription = "몸이 무거워..!"
 icon = ExtResource("1_j0fp2")
 rarity = 1

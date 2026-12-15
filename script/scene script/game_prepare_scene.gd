@@ -19,8 +19,11 @@ var ui_selected = 0 # 0은 아무것도 아님, 1은 도감, 2는 기본 아이�
 func _ready() -> void:
 	AudioManager.play_bgm("lobby")
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if Input.is_action_just_pressed("SPACEBAR"):
+# 키보드 Space 와 게임패드 A 모두 받도록 _unhandled_input 사용
+func _unhandled_input(event: InputEvent) -> void:
+	if difficulty_panel:
+		return
+	if event.is_action_pressed("SPACEBAR"):
 		match ui_selected:
 			0:
 				return
@@ -29,7 +32,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			2:
 				skin_change_mod()
 			3:
-				GlobalCanvas.white_transition("res://scene/major scene/main_game.tscn")
+				open_difficulty_panel()
+
+## 계단: 난이도를 고르고 게임 시작
+var difficulty_panel: Control = null
+func open_difficulty_panel() -> void:
+	Global.time_stop()  # 창이 떠 있는 동안 캐릭터 멈춤
+	difficulty_panel = preload("res://scene/difficulty_panel.tscn").instantiate()
+	difficulty_panel.closed.connect(func():
+		difficulty_panel = null
+		Global.time_start())
+	difficulty_panel.chosen.connect(func(i: int):
+		Global.difficulty = i
+		GlobalCanvas.white_transition("res://scene/major scene/main_game.tscn"))
+	$CanvasLayer.add_child(difficulty_panel)
 
 func skin_change_mod():
 	Global.skin_change()

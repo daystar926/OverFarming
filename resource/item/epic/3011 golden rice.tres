@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 3011
+item_name = "황금 쌀알"
+item_option = "쌀 가격 + 400%
+쌀 수확시간 증가 + 20%"
+discription = "너무 반짝여서 자라는 데 시간이 걸린다"
+rarity = 2
+metadata/_custom_type_script = "uid://tovn75rtg33v"

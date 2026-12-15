@@ -23,6 +23,12 @@ const ALL: Array = [
 	preload("res://resource/item/common/1016 ride right rice.tres"),
 	preload("res://resource/item/common/1017 flour bag.tres"),
 	preload("res://resource/item/common/1018 kimchi stew.tres"),
+	preload("res://resource/item/common/1019 rusty watering can.tres"),
+	preload("res://resource/item/common/1020 scarecrow.tres"),
+	preload("res://resource/item/common/1021 grape basket.tres"),
+	preload("res://resource/item/common/1022 ketchup drop.tres"),
+	preload("res://resource/item/common/1023 bean sprout pot.tres"),
+	preload("res://resource/item/common/1024 onion ring.tres"),
 
 	# ===== Rare (2000번대) =====
 	preload("res://resource/item/rare/2001 wing shoose.tres"),
@@ -43,6 +49,10 @@ const ALL: Array = [
 	preload("res://resource/item/rare/2016 energy drink.tres"),
 	preload("res://resource/item/rare/2017 super drink.tres"),
 	preload("res://resource/item/rare/2018 lucky shovel.tres"),
+	preload("res://resource/item/rare/2019 fertilizer sack.tres"),
+	preload("res://resource/item/rare/2020 pumpkin carriage.tres"),
+	preload("res://resource/item/rare/2021 popcorn machine.tres"),
+	preload("res://resource/item/rare/2022 cabbage roll.tres"),
 
 	# ===== Epic (3000번대) =====
 	preload("res://resource/item/epic/3001 enchanted leaf.tres"),
@@ -55,7 +65,12 @@ const ALL: Array = [
 	preload("res://resource/item/epic/3008 too many beans.tres"),
 	preload("res://resource/item/epic/3009 pumpking.tres"),
 	preload("res://resource/item/epic/3010 tomato vomit.tres"),
+	preload("res://resource/item/epic/3011 golden rice.tres"),
+	preload("res://resource/item/epic/3012 farmer diary.tres"),
+	preload("res://resource/item/epic/3013 beanstalk.tres"),
 
 	# ===== Unique (4000번대) =====
 	preload("res://resource/item/unique/4001 selfish onion.tres"),
+	preload("res://resource/item/unique/4002 crowned pumpkin.tres"),
+	preload("res://resource/item/unique/4003 tomato commander.tres"),
 ]

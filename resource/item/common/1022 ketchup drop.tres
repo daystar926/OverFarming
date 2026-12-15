@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 1022
+item_name = "케첩 한 방울"
+item_option = "토마토 가격 + 3 G
+토마토 씨앗 + 1개"
+discription = "찍어 먹어 보니 토마토 맛이 난다"
+rarity = 0
+metadata/_custom_type_script = "uid://tovn75rtg33v"

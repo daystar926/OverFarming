@@ -21,10 +21,10 @@ extends Control
 func _ready() -> void:
 	round_label.text = "DAY " + str(Global.current_round)
 	label_2.text = "보유 골드: " + str(Global.format_num_custom(Global.current_gold)) + " G"
-	label_3.text = "필요 골드: " + str(Global.format_num_custom(Global.clear_requirments[Global.current_round])) + " G"
+	label_3.text = "필요 골드: " + str(Global.format_num_custom(Global.get_clear_requirement(Global.current_round))) + " G"
 	# 클리어했을 때만 목표 금액을 납부 (실패 시 차감하면 음수가 됨). spend_gold가 왼쪽 아래 보유금액 표시도 갱신한다
 	if Global.round_clear:
-		Global.spend_gold(Global.clear_requirments[Global.current_round])
+		Global.spend_gold(Global.get_clear_requirement(Global.current_round))
 	animation_play()
 	inven_refresh()
 	
@@ -67,9 +67,24 @@ func animation_pass():
 
 
 func reward_scene_ins():
+	# 난이도의 마지막 날을 클리어하면 보상 대신 올 클리어 결과 화면
+	if Global.is_final_round():
+		final_clear()
+		return
 	var reward_scene = preload("res://scene/reward_scene.tscn").instantiate()
 	add_child(reward_scene)
 	reward_scene.reward_exit.connect(round_check_exit)
+
+## ============ 올 클리어 (난이도 마지막 날 클리어) ============
+var is_final_clear := false
+var unlocked_name := ""
+func final_clear():
+	is_final_clear = true
+	unlocked_name = Global.unlock_next_difficulty()
+	$"game over label".text = "올 클리어!"
+	$"game result label".text = "%s 모드 클리어!" % Global.get_difficulty_name()
+	AudioManager.play_sfx("highlight")
+	animation_player.play("game over_2")
 
 signal rcs_exit
 func round_check_exit():
@@ -85,7 +100,7 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		animation_player.play("game over_3")
 	elif anim_name == "game over_3":
 		animation_player.play("game over_4")
-		AudioManager.play_bgm("game over")
+		AudioManager.play_bgm("lobby" if is_final_clear else "game over")
 
 
 #
@@ -96,6 +111,10 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 
 func game_result_label_setting():
 	var final_round = " 최종 라운드: " + str(Global.current_round) + " 라운드"
+	if is_final_clear:
+		final_round = " %d일 완주!" % Global.current_round
+		if unlocked_name != "":
+			final_round = " %s 모드 해금!" % unlocked_name
 	var play_time = " 플레이 시간: " + str(Global.format_time(int(Global.play_time)))
 	var total_plants = " 작물 재배 횟수: " + str(Global.format_with_commas(Global.total_plants)) + " 회"
 	var total_gold = "\n 획득한 골드량: " + str(Global.format_num_custom(Global.total_gold)) + " G"
@@ -147,6 +166,8 @@ func inven_refresh():
 	
 	
 func cry():
+	if is_final_clear:
+		return
 	Global.cry()
 	
 func inven_show():

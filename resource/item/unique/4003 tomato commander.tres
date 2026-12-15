@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 4003
+item_name = "토마토 군단장"
+item_option = "토마토 씨앗 + 10개
+토마토 가격 + 100%
+토마토 외 작물 가격 - 25%"
+discription = "전군, 붉게 물들어라!"
+rarity = 3
+metadata/_custom_type_script = "uid://tovn75rtg33v"

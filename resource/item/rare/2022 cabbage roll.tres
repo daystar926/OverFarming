@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 2022
+item_name = "양배추 롤"
+item_option = "양배추 가격 + 150%"
+discription = "돌돌 말았더니 고급 요리가 됐다"
+rarity = 1
+metadata/_custom_type_script = "uid://tovn75rtg33v"

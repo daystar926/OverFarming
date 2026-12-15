@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 2020
+item_name = "호박 마차"
+item_option = "호박 씨앗 + 3개
+호박 수확시간 증가 + 20%"
+discription = "열두 시가 되기 전에 수확해야 해"
+rarity = 1
+metadata/_custom_type_script = "uid://tovn75rtg33v"

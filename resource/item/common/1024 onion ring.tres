@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 1024
+item_name = "양파링"
+item_option = "양파 가격 + 6 G
+양파 씨앗 + 1개"
+discription = "동그랗게 썰었더니 더 비싸졌다"
+rarity = 0
+metadata/_custom_type_script = "uid://tovn75rtg33v"

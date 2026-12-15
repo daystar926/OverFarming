@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" uid="uid://tovn75rtg33v" path="res://resource/item/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = 1019
+item_name = "녹슨 물뿌리개"
+item_option = "전체 작물 수확시간 가속 + 10%
+이동속도 + 30"
+discription = "물이 반은 새는데 그래도 쓸만해"
+rarity = 0
+metadata/_custom_type_script = "uid://tovn75rtg33v"

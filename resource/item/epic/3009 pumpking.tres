@@ -7,8 +7,8 @@
 script = ExtResource("1_vwimo")
 item_id = 3009
 item_name = "펌킨킹"
-item_option = "호박 씨앗 + 2개
-호박 가격 + 1000%"
+item_option = "호박 씨앗 + 1개
+호박 가격 + 300%"
 discription = "펌킨을 다시 위대하게!"
 icon = ExtResource("1_ogutq")
 rarity = 2

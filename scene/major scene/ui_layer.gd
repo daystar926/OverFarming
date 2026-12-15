@@ -115,10 +115,10 @@ func set_daytime(day, hour, minute):
 	
 func gold_changed():
 	current_gold.text = str(Global.format_num_custom(Global.current_gold)) + " G"
-	goal_gold.text = str(Global.format_num_custom(Global.clear_requirments[Global.current_round])) + " G"
+	goal_gold.text = str(Global.format_num_custom(Global.get_clear_requirement(Global.current_round))) + " G"
 	Global.tween_ddiyong(gold_label)
-	day_label2.text = "DAY " + str(Global.current_round)
-	goal_gold_label.text = "목표 금액: " + str(Global.format_num_custom(Global.clear_requirments[Global.current_round])) + " G"
+	day_label2.text = "DAY %d / %d" % [Global.current_round, Global.get_max_round()]
+	goal_gold_label.text = "목표 금액: " + str(Global.format_num_custom(Global.get_clear_requirement(Global.current_round))) + " G"
 	
 func _on_button_pressed() -> void:
 	Global.additional_move_speed += 30
