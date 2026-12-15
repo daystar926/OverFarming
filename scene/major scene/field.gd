@@ -17,6 +17,7 @@ var plants_list: Dictionary = {
 }
 
 func _ready() -> void:
+	Global.field_changed.connect(refresh_synergy)
 	for field in grid.get_children():
 		for child in field.get_children():
 			if child is Area2D:
@@ -53,3 +54,18 @@ func plants_check():
 	var plants_num = slots.current_selected
 	var plants_instance = plants_list[plants_num].instantiate()
 	return plants_instance
+
+
+## 자리 시너지 다시 계산해서 각 작물에 넣어줌 (심기/수확/회수/시너지 구매 때 Global.field_changed 로 호출)
+const SYNERGY_TINT := Color(1.18, 1.12, 0.82)  # 시너지가 켜진 작물은 살짝 노랗게 (임시 표시)
+func refresh_synergy() -> void:
+	var crops := {}
+	for pos in Global.occupied_fields:
+		var plant = Global.occupied_fields[pos]
+		if is_instance_valid(plant):
+			crops[pos] = plant.crop_id
+	var result := Synergy.compute(crops, Global.synergy_levels)
+	for pos in result:
+		var plant = Global.occupied_fields[pos]
+		plant.syn = result[pos]
+		plant.modulate = SYNERGY_TINT if Synergy.is_active(result[pos]) else Color.WHITE

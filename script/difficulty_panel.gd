@@ -29,9 +29,7 @@ func _ready() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(hint)
 	_select(mini(Global.difficulty, Global.unlocked_difficulty))
-	frame.scale = Vector2(0.8, 0.8)
-	var tween := create_tween().set_ignore_time_scale(true)
-	tween.tween_property(frame, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	UIFactory.popup_in(self, frame, $dim)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("escape"):
@@ -57,10 +55,19 @@ func _select(i: int) -> void:
 func _choose(i: int) -> void:
 	if i > Global.unlocked_difficulty:
 		return
+	if closing:
+		return
+	closing = true
 	AudioManager.play_sfx("button")
-	chosen.emit(i)
-	queue_free()
+	UIFactory.popup_out(self, frame, $dim, func():
+		chosen.emit(i)
+		queue_free())
 
+var closing := false
 func close() -> void:
-	closed.emit()
-	queue_free()
+	if closing:
+		return
+	closing = true
+	UIFactory.popup_out(self, frame, $dim, func():
+		closed.emit()
+		queue_free())

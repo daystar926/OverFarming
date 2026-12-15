@@ -51,8 +51,40 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 
+## 시너지 봉투는 남은 골드로 산다 (예전: 보석). 함수 이름은 씬 연결 때문에 그대로 둠
 func crystal_changed():
-	crystal_amount.text = str(Global.format_with_commas(Global.crystal)) + " 개"
+	crystal_amount.text = Global.format_with_commas(Global.current_gold) + " G"
+	$"extra shop ui/crystal amount".text = "보유 골드:"
+	for i in 3:
+		var box := $"extra shop ui/con/MarginContainer/HBoxContainer".get_child(i)
+		box.get_node("TextureRect").texture = COIN_ICON
+		box.get_node("Label2").text = Global.format_with_commas(envelope_price(i))
+		box.get_node("Label2").autowrap_mode = TextServer.AUTOWRAP_OFF
+
+# ================= 시너지 봉투 =================
+const COIN_ICON := preload("res://Assets/images/UI icons/coin.png")
+const ENVELOPE_CHOICES := [1, 3, 5]          # 봉투별 보기 개수 (n개 중 1개)
+const ENVELOPE_PRICE_RATIO := [0.3, 0.5, 0.9] # 봉투 가격 = 오늘 목표 금액 × 비율 (예전 보석 가격 3:5:9 비율 유지)
+
+func envelope_price(i: int) -> int:
+	return maxi(int(round(Global.get_clear_requirement(Global.current_round) * ENVELOPE_PRICE_RATIO[i])), 10)
+
+func buy_envelope(i: int) -> void:
+	var price := envelope_price(i)
+	if Global.current_gold < price:
+		# 골드 부족: 보유 골드 글자를 빨갛게 흔들어 알림
+		var t := create_tween()
+		t.tween_property(crystal_amount, "modulate", Color(1, 0.3, 0.3), 0.1)
+		t.tween_property(crystal_amount, "modulate", Color.WHITE, 0.4)
+		return
+	Global.spend_gold(price)
+	crystal_changed()
+	[synergy_1_hide_tween, synergy_2_hide_tween, synergy_3_hide_tween][i].call()
+	var ids: Array = Synergy.DATA.keys()
+	ids.shuffle()
+	var p = preload("res://scene/synergy_pick_panel.tscn").instantiate()
+	p.options = ids.slice(0, ENVELOPE_CHOICES[i])
+	add_child(p)
 
 func spawn_tween():
 	var tween = create_tween()
@@ -534,11 +566,11 @@ func _on_reroll_button_pressed() -> void:
 		
 
 func _on_synergy_1_buy_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
+	buy_envelope(0)
 
 
 func _on_synergy_2_buy_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
+	buy_envelope(1)
 
 func _on_synergy_3_buy_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
+	buy_envelope(2)

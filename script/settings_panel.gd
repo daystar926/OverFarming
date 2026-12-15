@@ -23,9 +23,7 @@ func _ready() -> void:
 		tab_buttons.append(tab)
 	_select_category(0)
 	# 열릴 때 살짝 튀어나오는 연출
-	frame.scale = Vector2(0.8, 0.8)
-	var tween := create_tween().set_ignore_time_scale(true)
-	tween.tween_property(frame, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	UIFactory.popup_in(self, frame, $dim)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("escape") or event.is_action_pressed("tab"):
@@ -38,9 +36,14 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_select_category(wrapi(current_category + 1, 0, tab_buttons.size()))
 
+var closing := false
 func close() -> void:
-	closed.emit()
-	queue_free()
+	if closing:
+		return
+	closing = true
+	UIFactory.popup_out(self, frame, $dim, func():
+		closed.emit()
+		queue_free())
 
 func _select_category(index: int) -> void:
 	current_category = index

@@ -586,8 +586,35 @@ func reparent_to_canvas_layer(node: Node, marker: Node) -> void:
 
 var occupied_fields: Dictionary = {}  # Vector2i -> 식물 노드 위치
 
+## ================= 자리 시너지 =================
+## 시너지 id -> 레벨. 같은 시너지를 또 얻으면 레벨 +1 (효과가 거듭 곱해짐). 규칙은 script/synergy.gd
+var synergy_levels: Dictionary = {}
+signal field_changed  # 밭 배치나 시너지가 바뀌면 (field.gd 가 시너지를 다시 계산)
+var _field_change_queued := false
+
+func notify_field_changed() -> void:
+	# 한 프레임에 여러 번 바뀌어도 계산은 한 번만
+	if _field_change_queued:
+		return
+	_field_change_queued = true
+	(func():
+		_field_change_queued = false
+		field_changed.emit()).call_deferred()
+
+func add_synergy(id: int) -> void:
+	synergy_levels[id] = int(synergy_levels.get(id, 0)) + 1
+	notify_field_changed()
+
+## 시너지로 늘어나는 수확 개수 (고정 + 확률)
+func synergy_bonus_count(b: Dictionary) -> int:
+	var n: int = b.get("extra", 0)
+	if randf() * 100.0 < b.get("chance", 0.0):
+		n += 1
+	return n
+
 func set_occupied(grid_pos: Vector2i, plant_node: Node) -> void:
 	occupied_fields[grid_pos] = plant_node
+	notify_field_changed()
 
 func is_occupied(grid_pos: Vector2i) -> bool:
 	return occupied_fields.has(grid_pos)
@@ -595,7 +622,7 @@ func is_occupied(grid_pos: Vector2i) -> bool:
 func clear_occupied(grid_pos: Vector2i) -> void:
 	if occupied_fields.has(grid_pos):
 		occupied_fields.erase(grid_pos)
-		print("칸 비움: ", grid_pos)
+		notify_field_changed()
 
 
 signal time_stop_signal
@@ -747,6 +774,8 @@ func apply_item(item_id: int) -> void:
 			_apply_epic_item(item_id)
 		4:
 			_apply_unique_item(item_id)
+		5: # 시너지 (script/synergy.gd)
+			add_synergy(item_id)
 		_:
 			push_error("알 수 없는 아이템 ID입니다: %d" % item_id)
 	stat_refresh()
@@ -1509,9 +1538,19 @@ func reset_for_new_game() -> void:
 	# 인벤토리 / 필드
 	item_inventory.clear()
 	occupied_fields.clear()
+	synergy_levels.clear()
 
 	# 작물별 스탯 초기화
 	_reset_all_crop_stats()
+	apply_start_item()
+
+## 시작 아이템 효과 (준비 화면에서 고른 것)
+func apply_start_item() -> void:
+	match start_item:
+		2: # 버섯가죽 가방 — 모든 모종 +1개
+			for c in ["rice", "wheat", "cabbage", "grape", "onion", "corn", "bean", "pumpkin", "tomato"]:
+				set("sa_add_" + c, get("sa_add_" + c) + 1)
+				set("sa_total_" + c, get("sa_total_" + c) + 1)
 
 
 
@@ -1555,7 +1594,7 @@ var start_item_list: Dictionary = {
 
 var start_item_name: Dictionary = {
 	1: "아이템 없음",
-	2: "버섯가죽 가방",
+	2: "버섯가죽 가방 (모든 모종 +1)",
 }
 var start_item = 1
 signal start_item_change_signal

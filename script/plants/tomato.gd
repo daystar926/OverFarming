@@ -10,6 +10,8 @@ var bgt
 var current_bgt
 var crop_id: int = 9  # 쌀 = 1
 var grid_pos: Vector2i  # 필드 관리자가 심을 때 주입해줌
+# 자리 시너지 보너스 (field.gd 가 넣어줌, script/synergy.gd 참고)
+var syn: Dictionary = Synergy.empty_bonus()
 var fruit_level: int = 1
 var grow_tween: Tween
 var flash_tween: Tween
@@ -49,7 +51,7 @@ func start_growing():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if growable:
-		base_grow_time -= delta
+		base_grow_time -= delta * syn["speed"]
 		if is_bgt:
 			if base_grow_time <= 0:
 				plants_level = 4
@@ -59,7 +61,7 @@ func _process(delta: float) -> void:
 				plants_level = 2
 			plants_level_check()
 		else:
-			current_bgt -= delta
+			current_bgt -= delta * syn["speed"] * syn["regrow"]
 			if current_bgt <= 0:
 				fruit_level = 3
 			elif current_bgt <= bgt * 0.5:
@@ -133,11 +135,12 @@ func _harvest() -> void:
 	var parent = get_tree().current_scene
 	var node = parent.get_child(9)
 	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("tomato")
+	var da_amount = Global.da_amount_cul("tomato") + Global.synergy_bonus_count(syn)
 	Global.stat_refresh()
 	for i in range (da_amount):
 		var item = preload("res://scene/plants/plants_item/tomato_item.tscn").instantiate()
 		item.set("spawn_position", item_position)
+		item.set("price_mult", syn["price"])
 		node.add_child(item)
 	AudioManager.play_sfx("yield", 0.15)
 	animated_sprite_2d.play("4")

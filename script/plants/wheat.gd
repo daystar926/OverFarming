@@ -9,6 +9,8 @@ var grow_tween: Tween
 var flash_tween: Tween
 var crop_id: int = 2  # 쌀 = 1
 var grid_pos: Vector2i  # 필드 관리자가 심을 때 주입해줌
+# 자리 시너지 보너스 (field.gd 가 넣어줌, script/synergy.gd 참고)
+var syn: Dictionary = Synergy.empty_bonus()
 
 func _ready() -> void:
 	if randi_range(1, 2) == 1:
@@ -41,7 +43,7 @@ func _process(delta: float) -> void:
 	if plants_level >= 4:
 		return
 
-	base_grow_time -= delta
+	base_grow_time -= delta * syn["speed"]
 
 	var target_level: int = 1
 	if base_grow_time <= 0.0:
@@ -103,10 +105,11 @@ func _harvest() -> void:
 	var parent = get_tree().current_scene
 	var node = parent.get_child(9)
 	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("wheat")
+	var da_amount = Global.da_amount_cul("wheat") + Global.synergy_bonus_count(syn)
 	for i in range (da_amount):
 		var item = preload("res://scene/plants/plants_item/wheat_item.tscn").instantiate()
 		item.set("spawn_position", item_position)
+		item.set("price_mult", syn["price"])
 		node.add_child(item)
 	AudioManager.play_sfx("yield", 0.15)
 	Global.add_sa(crop_id, 1)  # 기존 동작 그대로 유지 (수확량 1개 고정)

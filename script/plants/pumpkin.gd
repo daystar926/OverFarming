@@ -10,6 +10,8 @@ var grow_tween: Tween
 var flash_tween: Tween
 var crop_id: int = 8  # 쌀 = 1
 var grid_pos: Vector2i  # 필드 관리자가 심을 때 주입해줌
+# 자리 시너지 보너스 (field.gd 가 넣어줌, script/synergy.gd 참고)
+var syn: Dictionary = Synergy.empty_bonus()
 
 var last_plants_level: int = 0
 
@@ -41,7 +43,7 @@ func start_growing():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if growable:
-		base_grow_time -= delta
+		base_grow_time -= delta * syn["speed"]
 		if base_grow_time <= 0:
 			plants_level = 7
 		elif base_grow_time <= grow_time * 0.10:
@@ -113,10 +115,11 @@ func _harvest() -> void:
 	var parent = get_tree().current_scene
 	var node = parent.get_child(9)
 	var item_position = Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 30)
-	var da_amount = Global.da_amount_cul("pumpkin")
+	var da_amount = Global.da_amount_cul("pumpkin") + Global.synergy_bonus_count(syn)
 	for i in range (da_amount):
 		var item = preload("res://scene/plants/plants_item/pumpkin_item.tscn").instantiate()
 		item.set("spawn_position", item_position)
+		item.set("price_mult", syn["price"])
 		item.pumpkin_level_set(plants_level)
 		node.add_child(item)
 	

@@ -64,3 +64,21 @@ static func _add_tween(b: TextureButton) -> void:
 	b.mouse_entered.connect(Callable(b, "_on_mouse_entered"))
 	b.mouse_exited.connect(Callable(b, "_on_mouse_exited"))
 	b.pressed.connect(Callable(b, "_on_pressed"))
+
+# ---------------- 창 열기/닫기 연출 (보상 화면 시너지 봉투와 같은 패턴) ----------------
+## 배경 0→0.8 페이드 + 창 scale 0→1 (EASE_OUT, TRANS_QUART)
+static func popup_in(owner: Node, frame: Control, dim: ColorRect) -> void:
+	frame.pivot_offset = frame.size / 2
+	frame.scale = Vector2.ZERO
+	dim.color.a = 0.0
+	var t := owner.create_tween().set_ignore_time_scale(true)
+	t.tween_property(dim, "color:a", 0.8, 0.3)
+	t.parallel().tween_property(frame, "scale", Vector2.ONE, 0.4)\
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART).set_delay(0.1)
+
+## 창 scale →0 (EASE_IN, TRANS_QUART) 뒤 배경 페이드, 끝나면 done 호출
+static func popup_out(owner: Node, frame: Control, dim: ColorRect, done: Callable) -> void:
+	var t := owner.create_tween().set_ignore_time_scale(true)
+	t.tween_property(frame, "scale", Vector2.ZERO, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
+	t.tween_property(dim, "color:a", 0.0, 0.2)
+	t.tween_callback(done)

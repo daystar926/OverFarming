@@ -1,5 +1,7 @@
 extends Area2D
 
+var price_mult: float = 1.0  # 자리 시너지 가격 배율 (작물이 넣어줌)
+
 var life_time = 30
 var is_level2_started = false
 var is_level1_started = false
@@ -43,7 +45,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if is_collected:
 		return
 	is_collected = true
-	money_get_anim(Global.fa_total_corn)
+	money_get_anim(int(round(Global.fa_total_corn * price_mult)))
 	Global.stat_refresh()
 	Global.total_plants += 1
 	$CollisionShape2D.disabled = true
@@ -54,7 +56,7 @@ func _on_area_entered(area: Area2D) -> void:
 	
 	var tween = Global.create_collect_tween($AnimatedSprite2D)
 	tween.tween_callback(func():
-		Global.add_gold(Global.fa_total_corn)
+		Global.add_gold(int(round(Global.fa_total_corn * price_mult)))
 	)
 	tween.tween_interval(1)
 	tween.tween_callback(func(): queue_free())

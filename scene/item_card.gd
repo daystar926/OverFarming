@@ -185,7 +185,8 @@ func play_selected() -> void:
 	mouse_followable = false
 	reset_tilt()
 	selected_tween()
-	Global.item_inventory.append(item_data)
+	if item_data.item_id < 5000:  # 5000번대 시너지는 Global.synergy_levels 로 관리
+		Global.item_inventory.append(item_data)
 	Global.apply_item(item_data.item_id)
 	
 	

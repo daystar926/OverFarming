@@ -37,6 +37,19 @@
 - [x] 경제 계산기 `tools/balance_sim.py` 추가
 - 기획 초안 (확인 대기): `docs/design/balance_goal_gold.md`, `ending_unlock_endless.md`(캐릭터 12명), `skill_tree.md`, `synergy.md`(자리 시너지 11종), `new_items.md`(신규 15종)
 
+## 1-2. 3차 작업 (2026-12-15)
+- [x] **곱하기 경제**: 아이템 % 효과는 배율 변수(`fa_mult_*`, `gt_mult_*`, `bgt_mult_*`)에 곱함 (`_pct_apply`/`_pct_remove`). 최종값 = (기본 + 고정 증가 − 고정 감소) × 배율
+- [x] 기존 아이템 8종 조정, 신규 아이템 15종 (`docs/design/new_items.md`)
+- [x] **난이도 3단계**: 이지 15일 / 하드 30일 / 도전 45일. 앞 난이도를 클리어하면 다음 난이도 해금 (`Global.DIFFICULTIES`, `user://save.cfg`). 준비 화면 계단 → 난이도 선택 창. 마지막 날 클리어 → "올 클리어!" 결과 화면
+- [x] **자리 시너지 11종** (`script/synergy.gd`): 밭 배치로 작물마다 속도/가격/추가 수확 계산. 같은 시너지를 또 얻으면 레벨업, 효과가 레벨만큼 거듭 곱해짐. 시너지가 켜진 작물은 살짝 노랗게(임시 표시)
+- [x] **시너지 봉투는 남은 골드로 구매**: 가격 = 오늘 목표 × 0.3 / 0.5 / 0.9, 1/3/5장 카드 중 1장 (`reward_scene.gd` `ENVELOPE_*`). 카드는 아이템과 같은 `item card.tscn`(card 5)
+- [x] 버섯가죽 가방(시작 아이템): 모든 모종 +1 (`Global.apply_start_item`)
+- [x] 설정·난이도 창 열기/닫기 연출을 보상 화면 패턴(배경 0→0.8, scale 0→1 QUART)으로 통일 (`UIFactory.popup_in/out`)
+- [x] 준비 화면에서 패드 A 버튼이 안 먹던 문제 수정 (`_unhandled_key_input` → `_unhandled_input`)
+- [ ] 보상 화면 "보유 시너지" 탭에 시너지 목록·레벨 표시
+- [ ] 시너지 수치 계산기 반영 (`tools/balance_sim.py`에 배치 모델)
+- [ ] 무한 모드와 난이도 3단계의 관계 🙋 (도전 클리어 후 무한? 아니면 무한 모드 폐지?)
+
 ## 2. 버그 / 고쳐야 할 것
 
 - [ ] **B1. 15일차 이후 크래시.** `Global.clear_requirments`가 15까지만 있어 16일차에 `clear_requirments[16]` 에서 오류.
@@ -65,7 +78,7 @@
 - [ ] **F3. 가이드북** (`_on_guidebook_button_pressed`, 준비 화면 책 `ui_selected == 1`)
   - 탭 2개: 작물 도감(9종: 이름·기본 성장시간·기본 가격·임시 아이콘), 아이템 도감(획득한 적 있는 아이템만 공개)
   - 데이터는 `Global` 상수와 `ItemRegistry.ALL`에서 읽는다 (새 데이터 파일 만들지 않기)
-- [ ] 🙋 **F4. 시너지 상점** (`reward_scene.gd` `_on_synergy_1~3_buy_button_pressed`)
+- [x] **F4. 시너지 상점** — 1-2 참고. 아래는 이전 메모 (`reward_scene.gd` `_on_synergy_1~3_buy_button_pressed`)
   - **사용자가 구상해 둔 안이 있음 → 사용자와 따로 기획한다. Claude가 혼자 초안을 만들지 않는다.**
   - 참고: `resource/item/synergy/5001.tres`가 비어 있음(임시 아이콘만 자동 적용), 효과는 `Global.apply_item`의 5000번대에 추가하는 구조
 - [ ] **F5. 엔딩 / 캐릭터 해금 / 무한 모드** — 방향 ✅ 결정, 세부 기획 🙋 확인 대기 (`docs/design/ending_unlock_endless.md`)
@@ -113,4 +126,6 @@
 
 | 위치 | 임시 에셋 | 비고 |
 |---|---|---|
-| 아이콘이 비어 있는 모든 아이템 (현재 5001 시너지) | `Assets/images/item icons/ex tool 2.png` | `Global.PLACEHOLDER_ITEM_ICON` |
+| 아이콘이 비어 있는 모든 아이템 (신규 15종 포함) | `Assets/images/item icons/ex tool 2.png` | `Global.PLACEHOLDER_ITEM_ICON` |
+| 시너지 카드 아이콘 11종 | 같은 임시 아이콘 | `Synergy.make_item` |
+| 시너지가 켜진 작물 표시 | 작물 색을 노랗게 (`field.gd` `SYNERGY_TINT`) | 반짝임 이펙트로 교체 예정 |

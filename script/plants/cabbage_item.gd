@@ -1,5 +1,7 @@
 extends Area2D
 
+var price_mult: float = 1.0  # 자리 시너지 가격 배율 (작물이 넣어줌)
+
 var life_time = 30
 var is_level2_started = false
 var is_level1_started = false
@@ -10,7 +12,7 @@ var price = 0
 
 # 20초 남으면 깜빡깜빡, 10초 남으면 더 빨리, 0초 지나면 천천히 사라짐
 func _ready() -> void:
-	price = Global.fa_total_cabbage
+	price = int(round(Global.fa_total_cabbage * price_mult))
 	if randi_range(1, 2) == 1:
 		$AnimatedSprite2D.flip_h = true
 	spawn_position_setting()
