@@ -10,6 +10,8 @@ Godot 4.7 (GDScript, Forward Plus) 2D 농사 로그라이트. 작업 브랜치�
 - ROADMAP에서 🙋 표시된 항목은 구현 전에 사용자에게 기획을 확인받는다.
 - **기획 확인 없이 바로 작업하지 않는다.** 새 기능은 기획 초안을 쓰고 사용자 확인(✅)을 받은 뒤 구현. 버그 수정과 ✅ 항목만 바로 작업.
 - 시너지(F4)는 사용자가 구상한 안이 있으므로 혼자 기획하지 않는다.
+- UI(패널·버튼)는 새로 그리지 말고 기존 에셋을 쓴다. `Assets/images/UI/` 의 `panel 5.png`(NinePatchRect, 작게 만들고 scale 8, 여백 4), `button 45x13 *.png`(TextureButton + `script/buttons_tween_3.gd`), `arrow.png`. 일시정지 메뉴(`main_game.tscn`의 `pause con`)와 `scene/settings_panel.tscn` 참고
+- 폰트는 갈무리(`Assets/fonts/Galmuri/Galmuri11-Bold.ttf`). 글자색 F9FAF0, 외곽선 23213D
 - 주석과 UI 문구는 한국어.
 
 ## 구조

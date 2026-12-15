@@ -31,6 +31,12 @@
 
 ---
 
+## 1-1. 2차 작업 (2026-12-15)
+- [x] 설정 메뉴(카테고리 탭) 추가 — F1
+- [x] 폰트 물마루 → **갈무리(Galmuri11-Bold)** 전체 교체. 물마루 파일은 남겨둠. 라이선스: `Assets/fonts/Galmuri/OFL_LICENSE.txt`
+- [x] 경제 계산기 `tools/balance_sim.py` 추가
+- 기획 초안 (확인 대기): `docs/design/balance_goal_gold.md`, `ending_unlock_endless.md`(캐릭터 12명), `skill_tree.md`, `synergy.md`(자리 시너지 11종), `new_items.md`(신규 15종)
+
 ## 2. 버그 / 고쳐야 할 것
 
 - [ ] **B1. 15일차 이후 크래시.** `Global.clear_requirments`가 15까지만 있어 16일차에 `clear_requirments[16]` 에서 오류.
@@ -45,7 +51,9 @@
 
 `GlobalCanvas.dev_alert_1()`이 호출되는 곳이 모두 미완성 지점이다.
 
-- [ ] **F1. 옵션 메뉴** (`ui_layer.gd` `_on_option_button_pressed`)
+- [x] **F1. 설정 메뉴 (카테고리 탭)** — 일시정지 > 설정. 사운드(전체/배경음/효과음), 화면(창/전체화면, 수직 동기화), 조작(안내). 항목은 `script/settings.gd`의 `CATEGORIES`에 한 줄 추가하면 자동 표시, `user://settings.cfg` 저장
+  - [ ] 남은 것: 로비·준비 화면에서도 설정 열기, 패드로 조작(G 항목)
+- (이전 기획 메모) **F1. 옵션 메뉴** (`ui_layer.gd` `_on_option_button_pressed`)
   - 마스터/BGM/효과음 볼륨 슬라이더 (`default_bus_layout.tres` 버스 사용)
   - 전체화면/창모드 전환
   - 조작 안내(키보드·게임패드 그림 또는 텍스트)
