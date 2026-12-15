@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://hed3uo006jis" path="res://Assets/images/UI/panel title.png" id="2_bil1q"]
 [ext_resource type="LabelSettings" uid="uid://c6p3pwmqd5mdp" path="res://Assets/fonts/font file/title font 2.tres" id="2_iuukm"]
 [ext_resource type="Texture2D" uid="uid://lv3lgx6xx2tb" path="res://Assets/images/UI/panel inven or synergy.png" id="4_1b7dn"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="4_8pl01"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="4_8pl01"]
 [ext_resource type="Texture2D" uid="uid://dhjv5x6oduw0x" path="res://Assets/images/UI/button normal inven or synergy.png" id="5_bk2lg"]
 [ext_resource type="Texture2D" uid="uid://dkbw8swrotsvr" path="res://Assets/images/UI/panel seed shop.png" id="5_jdgxg"]
 [ext_resource type="Texture2D" uid="uid://dcnoitt0r10do" path="res://Assets/images/UI/button pressed inven or synergy.png" id="6_e4pvp"]

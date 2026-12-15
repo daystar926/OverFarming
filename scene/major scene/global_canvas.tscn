@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b1ooupodawb8d" path="res://script/scene script/global_canvas.gd" id="1_lbqau"]
 [ext_resource type="Texture2D" uid="uid://bahoo41foym7l" path="res://Assets/images/UI/panel 6.png" id="2_7tbri"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="3_ei6nu"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="3_ei6nu"]
 [ext_resource type="Texture2D" uid="uid://bxxdxd6y3xer1" path="res://Assets/images/main/transition/컴포지션 1_00040.png" id="4_olodh"]
 [ext_resource type="Texture2D" uid="uid://hw2wu3xxb3kt" path="res://Assets/images/main/transition/컴포지션 1_00041.png" id="5_1dsed"]
 [ext_resource type="Texture2D" uid="uid://bue5cu1yt55xy" path="res://Assets/images/main/transition/컴포지션 1_00042.png" id="6_17qo4"]

@@ -13,7 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://qvu2telj5nsx" path="res://Assets/images/map/filter.png" id="7_hrcro"]
 [ext_resource type="Script" uid="uid://cc4vsx3f5llig" path="res://scene/major scene/field.gd" id="8_kqero"]
 [ext_resource type="Texture2D" uid="uid://bj26eb277p4wl" path="res://Assets/images/plants/rice item.png" id="8_r2nnh"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="9_84m0o"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="9_84m0o"]
 [ext_resource type="Script" uid="uid://1ux025840ogd" path="res://scene/major scene/ui_layer.gd" id="9_cgtks"]
 [ext_resource type="Script" uid="uid://csq66h6wr1s4w" path="res://script/scene script/slots.gd" id="9_ff5tn"]
 [ext_resource type="Texture2D" uid="uid://dygkl1xlasyvw" path="res://Assets/images/plants/wheat item.png" id="9_tc3a8"]

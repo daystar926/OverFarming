@@ -30,6 +30,7 @@ buses/default_bus_layout="uid://vj66aqx1leva"
 GlobalCanvas="*uid://d4e7olpq8vgqi"
 Global="*uid://c5jees13px602"
 AudioManager="*uid://djgwww5a7cyg6"
+Settings="*res://script/settings.gd"
 
 [display]
 

@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://cyswapvuvejc2" path="res://Assets/images/UI/logo farming.png" id="8_qm4q2"]
 [ext_resource type="Texture2D" uid="uid://b7ygtq0xrsty4" path="res://Assets/images/UI/logo over.png" id="9_2bo2l"]
 [ext_resource type="Texture2D" uid="uid://dt284538vv4ds" path="res://Assets/images/UI/logo item.png" id="10_r6ic3"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="14_r6ic3"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="14_r6ic3"]
 
 [sub_resource type="Animation" id="Animation_tor6f"]
 length = 0.001

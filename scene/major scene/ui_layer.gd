@@ -285,8 +285,13 @@ func _on_continue_button_pressed() -> void:
 	is_qaused = false
 	retry_count = false
 
+var settings_panel: Control = null
 func _on_option_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
+	if settings_panel:
+		return
+	settings_panel = preload("res://scene/settings_panel.tscn").instantiate()
+	settings_panel.closed.connect(func(): settings_panel = null)
+	add_child(settings_panel)
 
 
 func _on_quit_button_pressed() -> void:

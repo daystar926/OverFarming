@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://ct18iihq3ijkt" path="res://scene/major scene/main_character.tscn" id="8_euqia"]
 [ext_resource type="Script" uid="uid://bgbeoiqsltlao" path="res://script/scene script/prepare scene canvas.gd" id="12_guost"]
 [ext_resource type="Texture2D" uid="uid://c3qnjrhdr7wxi" path="res://Assets/images/UI/panel 5.png" id="13_rjg7o"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="14_61xg0"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="14_61xg0"]
 [ext_resource type="Texture2D" uid="uid://cdoyog8gbf5c5" path="res://Assets/images/UI/button 45x13 normal.png" id="15_vcxjy"]
 [ext_resource type="Texture2D" uid="uid://bc6dep5vpmugb" path="res://Assets/images/UI/button 45x13 pressed.png" id="16_xbg7p"]
 [ext_resource type="Texture2D" uid="uid://b5wnkw4n4ohd8" path="res://Assets/images/UI/button 45x13 hover.png" id="17_er3ft"]

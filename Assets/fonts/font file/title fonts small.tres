@@ -1,6 +1,6 @@
 [gd_resource type="LabelSettings" format=3 uid="uid://jeu4k6kyap6y"]
 
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="1_qo1uh"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="1_qo1uh"]
 
 [resource]
 font = ExtResource("1_qo1uh")

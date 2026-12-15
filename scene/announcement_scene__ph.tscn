@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cwpvrtjwnmesx"]
 
 [ext_resource type="Script" uid="uid://bl4sucektfaw1" path="res://scene/announcement_scene__ph.gd" id="1_fw2n3"]
-[ext_resource type="FontFile" uid="uid://yqgp63ni4sq5" path="res://Assets/fonts/Mulmaru.ttf" id="1_no74c"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="1_no74c"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_fw2n3"]
 line_spacing = 25.0
