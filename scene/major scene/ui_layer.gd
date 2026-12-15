@@ -7,13 +7,13 @@ extends CanvasLayer
 @onready var quit_button: TextureButton = $"pause con/NinePatchRect/quit button"
 @onready var goal_gold: Label = $"UI/gold panel/goal gold"
 @onready var day_label: RichTextLabel = $"round ui/day label"
-@onready var main_character: CharacterBody2D = $"../Main Character"
+@onready var main_character: CharacterBody2D = $"../actual field/Main Character"
 @onready var debug_label: Label = $"debug con/debug label"
 @onready var time_modulate: CanvasModulate = $"../CanvasModulate"
 @onready var current_gold: Label = $Control/yield
 
 @onready var speed_button: TextureButton = $"setting UI/HBoxContainer/speed button"
-@onready var time_image: TextureRect = $"UI/clork/time image"
+# (미사용, 노드 없음) @onready var time_image: TextureRect = $"UI/clork/time image"
 @onready var qause_color_mat: ColorRect = $"pause con/qause color mat"
 @onready var coin_anim: AnimatedSprite2D = $"Control/coin anim"
 @onready var debug_label_2: Label = $"Control/debug label2"
@@ -55,6 +55,8 @@ func round_check():
 	time_modulate.fast_forward_to(Global.current_round, 23, 0)
 	
 	Global.time_stop()
+	# 막 주운 수확물의 골드(줍기 연출 0.2초 뒤 지급)가 목표 체크에서 빠지지 않도록 잠깐 기다린다
+	await get_tree().create_timer(0.3).timeout
 	Global.round_clear_check()
 	Global.ui_hide()
 	gold_changed()
@@ -202,7 +204,7 @@ func ui_hide():
 
 
 func ui_show():
-	gold_label.text = str(Global.current_gold) + " G"
+	gold_label.text = str(Global.format_num_custom(Global.current_gold)) + " G"
 	var tween = create_tween()
 	tween.set_ignore_time_scale(true)
 	tween.tween_property(slots, "position", Vector2(0, 0), 0.6)\

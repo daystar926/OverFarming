@@ -588,13 +588,13 @@ offset_right = -189.0
 offset_bottom = -46.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "이동: W, A, S, D 
-작물 심기: Shift
-상호작용/수확: Space Bar
-회수: Q
+text = "이동: W, A, S, D / 왼쪽 스틱
+작물 심기: 마우스 우클릭 / R2
+상호작용/수확: 마우스 좌클릭 / L2
+회수: Q / Y
 배속: <, >
-작물 선택: 숫자 키/마우스 스크롤
-인벤토리: Tab"
+작물 선택: 숫자 키/마우스 스크롤 / L1, R1
+인벤토리: Tab / Back"
 label_settings = SubResource("LabelSettings_guost")
 vertical_alignment = 2
 

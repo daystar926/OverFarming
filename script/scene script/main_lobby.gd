@@ -88,6 +88,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		GlobalCanvas.white_transition("res://scene/major scene/game_prepare_scene.tscn")
 
 
+# 게임패드 아무 버튼으로도 시작
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and pressable:
+		pressable = false
+		GlobalCanvas.white_transition("res://scene/major scene/game_prepare_scene.tscn")
+
+
 func _on_game_start_label_pressed() -> void:
 	if not pressable:
 		return

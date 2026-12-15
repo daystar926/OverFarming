@@ -43,7 +43,8 @@ func _on_field_area_entered(area: Area2D, field: Control) -> void:
 	plant.position = pixel_pos
 	plant.set("crop_id", crop_id)
 	plant.set("grid_pos", grid_pos)
-	actual_field.add_child(plant)
+	# 물리 콜백 도중이므로 지연 추가 (즉시 추가 시 "flushing queries" 오류)
+	actual_field.add_child.call_deferred(plant)
 
 	print(grid_pos)
 	Global.set_occupied(grid_pos, plant)

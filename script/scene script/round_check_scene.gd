@@ -22,7 +22,9 @@ func _ready() -> void:
 	round_label.text = "DAY " + str(Global.current_round)
 	label_2.text = "보유 골드: " + str(Global.format_num_custom(Global.current_gold)) + " G"
 	label_3.text = "필요 골드: " + str(Global.format_num_custom(Global.clear_requirments[Global.current_round])) + " G"
-	Global.current_gold -= Global.clear_requirments[Global.current_round]
+	# 클리어했을 때만 목표 금액을 납부 (실패 시 차감하면 음수가 됨). spend_gold가 왼쪽 아래 보유금액 표시도 갱신한다
+	if Global.round_clear:
+		Global.spend_gold(Global.clear_requirments[Global.current_round])
 	animation_play()
 	inven_refresh()
 	

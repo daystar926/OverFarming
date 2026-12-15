@@ -56,9 +56,23 @@ func character_cry():
 
 func _process(delta: float) -> void:
 	if is_movable:
-		field_collision.disabled = not Input.is_key_pressed(KEY_SHIFT)
-		yield_collision.disabled = not Input.is_key_pressed(KEY_SPACE)
-		remove_collision.disabled = not Input.is_key_pressed(KEY_Q)
+		# 조작: 심기 = 우클릭 / R2 / Shift, 수확·상호작용 = 좌클릭 / L2 / Space, 회수 = Q / Y
+		# 마우스는 화면 어디를 클릭하든 캐릭터 위치에서 작물과 상호작용한다 (키 매핑은 프로젝트 설정 > 입력 맵)
+		field_collision.disabled = not _action_held("plant", MOUSE_BUTTON_RIGHT)
+		yield_collision.disabled = not _action_held("harvest", MOUSE_BUTTON_LEFT)
+		remove_collision.disabled = not Input.is_action_pressed("remove_plant")
+
+## 액션이 눌려 있는지 확인. 단, 마우스로 UI 버튼(작물 슬롯 등)을 누르는 중이면 작물 상호작용으로 치지 않는다.
+func _action_held(action: StringName, mouse_button: MouseButton) -> bool:
+	if not Input.is_action_pressed(action):
+		return false
+	if Input.is_mouse_button_pressed(mouse_button) and _is_mouse_on_button():
+		return false
+	return true
+
+func _is_mouse_on_button() -> bool:
+	var hovered := get_viewport().gui_get_hovered_control()
+	return hovered is BaseButton
 
 func update_stat():
 	speed = Global.total_move_speed

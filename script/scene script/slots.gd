@@ -45,6 +45,15 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if $"..".is_detail_opened:
 		return 
+	# 게임패드: L1 / R1 로 작물 슬롯 순환
+	if event.is_action_pressed("slot_prev"):
+		current_selected = 9 if current_selected <= 1 else current_selected - 1
+		selected_check()
+		return
+	if event.is_action_pressed("slot_next"):
+		current_selected = 1 if current_selected >= 9 else current_selected + 1
+		selected_check()
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			current_selected -= 1

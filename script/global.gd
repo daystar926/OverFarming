@@ -558,6 +558,11 @@ func add_gold(amount):
 	total_gold += int(round(amount * clamp(1+ (bonus_gold_percent * 0.01), 1, 100000000000) + bonus_gold))
 	emit_signal("gold_changed")
 
+## 골드 차감 (라운드 목표 금액 납부 등). 표시 UI 갱신을 위해 반드시 이 함수를 쓸 것
+func spend_gold(amount: int) -> void:
+	current_gold -= amount
+	gold_changed.emit()
+
 func tween_ddiyong(node):
 	var tween = create_tween()
 	tween.tween_property(node, "scale", Vector2(1.2, 0.8), 0.07)
@@ -692,6 +697,8 @@ func ui_show():
 ##############################
 
 func format_with_commas(n: int) -> String:
+	if n < 0:
+		return "-" + format_with_commas(-n)
 	var s := str(n)
 	var out := ""
 	while s.length() > 3:
@@ -1200,6 +1207,7 @@ func _remove_unique_item(item_id: int) -> void:
 
 
 var item_database: Dictionary = {} # item_id -> ItemResource
+const PLACEHOLDER_ITEM_ICON: Texture2D = preload("res://Assets/images/item icons/ex tool 2.png")
 
 func _load_all_items() -> void:
 	item_database.clear()
@@ -1208,6 +1216,9 @@ func _load_all_items() -> void:
 		if res is ItemResource:
 			if item_database.has(res.item_id):
 				push_error("아이템 ID가 중복되었습니다: %d" % res.item_id)
+			# 아이콘이 비어 있는 아이템은 임시 아이콘으로 채운다 (정식 아이콘이 나오면 .tres에 지정만 하면 됨)
+			if res.icon == null:
+				res.icon = PLACEHOLDER_ITEM_ICON
 			item_database[res.item_id] = res
 		else:
 			push_error("ItemResource가 아닌 항목이 명단에 있습니다.")
