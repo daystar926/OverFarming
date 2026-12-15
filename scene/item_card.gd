@@ -68,6 +68,9 @@ func set_item(item):
 	item_option.text = str(item.item_option)
 	item_image.texture = item.icon
 	item_data = item
+	# 글이 카드 밖으로 넘치면 그 카드만 글자를 줄임
+	for l in [item_name, item_option, item_discription]:
+		UIFactory.fit_label(l)
 	if item.item_id < 1900:
 		card_panel_texture.texture = preload("res://Assets/images/UI/card 1.png")
 	elif item.item_id < 2900:

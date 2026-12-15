@@ -679,6 +679,34 @@ const DIFFICULTIES: Array = [
 	},
 ]
 
+## ================= 시너지 봉투 가격 (1장 / 3장 / 5장 중 1장) =================
+## 기본: 그날 목표 금액 × 비율을 보기 좋게 반올림 → 라운드가 오르면 가격도 같이 오름
+const ENVELOPE_PRICE_RATIO: Array = [0.3, 0.5, 0.9]
+## 특정 라운드만 직접 정하기: {난이도 번호: {라운드: [1장, 3장, 5장]}} (0 이지, 1 하드, 2 도전)
+## 예) 0: {1: [20, 40, 70], 2: [30, 50, 90]}  → 이지 1일째·2일째 가격을 이 숫자로
+const ENVELOPE_PRICE_OVERRIDE: Dictionary = {
+	0: {},
+	1: {},
+	2: {},
+}
+
+## kind: 0 = 1장 봉투, 1 = 3장 봉투, 2 = 5장 봉투
+func get_envelope_price(kind: int, round_num: int = -1) -> int:
+	if round_num < 0:
+		round_num = current_round
+	var table: Dictionary = ENVELOPE_PRICE_OVERRIDE.get(difficulty, {})
+	if table.has(round_num):
+		return int(table[round_num][kind])
+	return _nice_price(get_clear_requirement(round_num) * ENVELOPE_PRICE_RATIO[kind])
+
+## 5 / 10 / 100 / 1000 단위로 반올림
+func _nice_price(v: float) -> int:
+	var step := 5
+	if v >= 10000: step = 1000
+	elif v >= 1000: step = 100
+	elif v >= 100: step = 10
+	return maxi(int(round(v / step)) * step, 5)
+
 const SAVE_PATH := "user://save.cfg"
 var difficulty: int = 0          # 이번 판 난이도 (DIFFICULTIES 번호)
 var unlocked_difficulty: int = 0 # 열린 난이도 중 가장 높은 번호

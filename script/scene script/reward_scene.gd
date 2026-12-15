@@ -52,34 +52,56 @@ func _process(delta: float) -> void:
 	pass
 
 ## 시너지 봉투는 남은 골드로 산다 (예전: 보석). 함수 이름은 씬 연결 때문에 그대로 둠
+## 가격은 봉투를 눌러 연 팝업 안에서만 보임. 가격표는 Global.get_envelope_price (라운드별)
 func crystal_changed():
 	crystal_amount.text = Global.format_with_commas(Global.current_gold) + " G"
 	$"extra shop ui/crystal amount".text = "보유 골드:"
 	for i in 3:
+		# 바깥 봉투 밑 가격 줄(보석 아이콘·X·숫자)은 숨김 (삭제하지 않음)
 		var box := $"extra shop ui/con/MarginContainer/HBoxContainer".get_child(i)
-		box.get_node("TextureRect").texture = COIN_ICON
-		box.get_node("Label2").text = Global.format_with_commas(envelope_price(i))
-		box.get_node("Label2").autowrap_mode = TextServer.AUTOWRAP_OFF
+		for n in ["TextureRect", "Label", "Label2"]:
+			box.get_node(n).visible = false
+		# 팝업 안 가격: 못 사면 빨간 글씨
+		var price := envelope_price(i)
+		var label: Label = price_box(i).get_node("price label")
+		label.text = Global.format_with_commas(price) + " G"
+		label.modulate = Color.WHITE if Global.current_gold >= price else Color(1, 0.45, 0.45)
 
 # ================= 시너지 봉투 =================
-const COIN_ICON := preload("res://Assets/images/UI icons/coin.png")
-const ENVELOPE_CHOICES := [1, 3, 5]          # 봉투별 보기 개수 (n개 중 1개)
-const ENVELOPE_PRICE_RATIO := [0.3, 0.5, 0.9] # 봉투 가격 = 오늘 목표 금액 × 비율 (예전 보석 가격 3:5:9 비율 유지)
+const ENVELOPE_CHOICES := [1, 3, 5]  # 봉투별 보기 개수 (n개 중 1개)
 
 func envelope_price(i: int) -> int:
-	return maxi(int(round(Global.get_clear_requirement(Global.current_round) * ENVELOPE_PRICE_RATIO[i])), 10)
+	return Global.get_envelope_price(i)
+
+func price_box(i: int) -> Control:
+	return get_node("synergy %d/synergy %d price" % [i + 1, i + 1])
+
+## 팝업 가격 칸 등장/퇴장 (봉투 팝업 트윈과 같은 EASE·TRANS)
+func price_show_tween(i: int) -> void:
+	crystal_changed()
+	var box := price_box(i)
+	box.scale = Vector2.ZERO
+	var t := create_tween()
+	t.tween_property(box, "scale", Vector2.ONE, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART).set_delay(0.45)
+
+func price_hide_tween(i: int) -> void:
+	var t := create_tween()
+	t.tween_property(price_box(i), "scale", Vector2.ZERO, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
 
 func buy_envelope(i: int) -> void:
 	var price := envelope_price(i)
 	if Global.current_gold < price:
-		# 골드 부족: 보유 골드 글자를 빨갛게 흔들어 알림
+		# 골드 부족: 팝업 안 가격 칸을 좌우로 흔들어 알림
+		var box := price_box(i)
+		var x := box.position.x
 		var t := create_tween()
-		t.tween_property(crystal_amount, "modulate", Color(1, 0.3, 0.3), 0.1)
-		t.tween_property(crystal_amount, "modulate", Color.WHITE, 0.4)
+		for dx in [-14, 14, -10, 10, 0]:
+			t.tween_property(box, "position:x", x + dx, 0.05)
 		return
 	Global.spend_gold(price)
 	crystal_changed()
 	[synergy_1_hide_tween, synergy_2_hide_tween, synergy_3_hide_tween][i].call()
+	price_hide_tween(i)
 	var ids: Array = Synergy.DATA.keys()
 	ids.shuffle()
 	var p = preload("res://scene/synergy_pick_panel.tscn").instantiate()
@@ -533,23 +555,29 @@ func synergy_3_hide_tween():
 
 func _on_synergy_1_pressed() -> void:
 	synergy_1_show_tween()
+	price_show_tween(0)
 
 func _on_synergy_1_close_button_pressed() -> void:
 	synergy_1_hide_tween()
+	price_hide_tween(0)
 
 
 func _on_synergy_2_pressed() -> void:
 	synergy_2_show_tween()
+	price_show_tween(1)
 
 func _on_synergy_2_close_button_pressed() -> void:
 	synergy_2_hide_tween()
+	price_hide_tween(1)
 
 
 func _on_synergy_3_pressed() -> void:
 	synergy_3_show_tween()
+	price_show_tween(2)
 
 func _on_synergy_3_close_button_pressed() -> void:
 	synergy_3_hide_tween()
+	price_hide_tween(2)
 
 
 func _on_skip_select_button_pressed() -> void:

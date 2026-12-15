@@ -14,6 +14,9 @@ func _set_item_data(item) -> void:
 	item_icon.texture = item.icon
 	name_label.text = str(item.item_name)
 	option_label.text = str(item.item_option)
+	# 글이 칸 밖으로 넘치면 글자를 줄임
+	UIFactory.fit_label(name_label)
+	UIFactory.fit_label(option_label)
 
 	if item.item_id < 1900:
 		panel.texture = preload("res://Assets/images/UI/card 1.png")

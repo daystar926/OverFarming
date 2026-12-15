@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" uid="uid://cdbskxi4hmus6" path="res://Assets/images/UI/panel 1.png" id="31_q23wc"]
 [ext_resource type="Texture2D" uid="uid://y8i7tq8q7neb" path="res://Assets/images/UI/sy card 2.png" id="32_myo20"]
 [ext_resource type="Texture2D" uid="uid://dict8jvy8oxp2" path="res://Assets/images/UI/sy card 3.png" id="33_4mt1f"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI icons/coin.png" id="40_coin"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_huuin"]
 font = ExtResource("4_8pl01")
@@ -68,6 +69,14 @@ font = ExtResource("4_8pl01")
 font_size = 40
 font_color = Color(0.9764706, 0.98039216, 0.88235295, 1)
 outline_size = 15
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+
+[sub_resource type="LabelSettings" id="LabelSettings_price"]
+font = ExtResource("4_8pl01")
+font_size = 56
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 20
 outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
 
 [node name="reward scene" type="Control" unique_id=154596221]
@@ -1010,6 +1019,111 @@ text = "랜덤한 시너지가 들어있는 봉투
 다섯 개 중 하나를 선택합니다."
 label_settings = SubResource("LabelSettings_44gkf")
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="synergy 1 price" type="HBoxContainer" parent="synergy 1"]
+z_index = 15
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 256.0
+offset_right = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1e-05, 1e-05)
+pivot_offset = Vector2(300, 37)
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="coin" type="TextureRect" parent="synergy 1/synergy 1 price"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("40_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="price label" type="Label" parent="synergy 1/synergy 1 price"]
+layout_mode = 2
+text = "0 G"
+label_settings = SubResource("LabelSettings_price")
+vertical_alignment = 1
+
+[node name="synergy 2 price" type="HBoxContainer" parent="synergy 2"]
+z_index = 15
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 256.0
+offset_right = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1e-05, 1e-05)
+pivot_offset = Vector2(300, 37)
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="coin" type="TextureRect" parent="synergy 2/synergy 2 price"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("40_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="price label" type="Label" parent="synergy 2/synergy 2 price"]
+layout_mode = 2
+text = "0 G"
+label_settings = SubResource("LabelSettings_price")
+vertical_alignment = 1
+
+[node name="synergy 3 price" type="HBoxContainer" parent="synergy 3"]
+z_index = 15
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 256.0
+offset_right = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1e-05, 1e-05)
+pivot_offset = Vector2(300, 37)
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="coin" type="TextureRect" parent="synergy 3/synergy 3 price"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("40_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="price label" type="Label" parent="synergy 3/synergy 3 price"]
+layout_mode = 2
+text = "0 G"
+label_settings = SubResource("LabelSettings_price")
 vertical_alignment = 1
 
 [connection signal="mouse_entered" from="extra shop ui/con/MarginContainer/HBoxContainer/Control/synergy 1" to="extra shop ui/con/MarginContainer/HBoxContainer/Control/synergy 1" method="_on_mouse_entered"]

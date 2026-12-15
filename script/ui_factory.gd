@@ -82,3 +82,26 @@ static func popup_out(owner: Node, frame: Control, dim: ColorRect, done: Callabl
 	t.tween_property(frame, "scale", Vector2.ZERO, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
 	t.tween_property(dim, "color:a", 0.0, 0.2)
 	t.tween_callback(done)
+
+# ---------------- 글자 넘침 방지 ----------------
+## 글이 라벨 칸을 넘치면 글자 크기를 줄여 맞춘다 (줄바꿈은 그대로, 넘치지 않으면 원래 크기).
+## 라벨 설정은 처음 한 번 복제해서 다른 카드에 영향이 없게 한다.
+static func fit_label(l: Label, min_size: int = 10) -> void:
+	if l.label_settings == null or l.label_settings.font == null:
+		return
+	if not l.has_meta("base_font_size"):
+		l.label_settings = l.label_settings.duplicate()
+		l.set_meta("base_font_size", l.label_settings.font_size)
+	var ls := l.label_settings
+	var base: int = l.get_meta("base_font_size")
+	var lines := l.text.split("\n")
+	var font_size := base
+	while font_size > min_size:
+		var widest := 0.0
+		for line in lines:
+			widest = maxf(widest, ls.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + ls.outline_size)
+		var tall := lines.size() * ls.font.get_height(font_size) + (lines.size() - 1) * ls.line_spacing
+		if widest <= l.size.x - 4 and tall <= l.size.y + 2:
+			break
+		font_size -= 1
+	ls.font_size = font_size

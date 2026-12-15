@@ -42,7 +42,10 @@
 - [x] 기존 아이템 8종 조정, 신규 아이템 15종 (`docs/design/new_items.md`)
 - [x] **난이도 3단계**: 이지 15일 / 하드 30일 / 도전 45일. 앞 난이도를 클리어하면 다음 난이도 해금 (`Global.DIFFICULTIES`, `user://save.cfg`). 준비 화면 계단 → 난이도 선택 창. 마지막 날 클리어 → "올 클리어!" 결과 화면
 - [x] **자리 시너지 11종** (`script/synergy.gd`): 밭 배치로 작물마다 속도/가격/추가 수확 계산. 같은 시너지를 또 얻으면 레벨업, 효과가 레벨만큼 거듭 곱해짐. 시너지가 켜진 작물은 살짝 노랗게(임시 표시)
-- [x] **시너지 봉투는 남은 골드로 구매**: 가격 = 오늘 목표 × 0.3 / 0.5 / 0.9, 1/3/5장 카드 중 1장 (`reward_scene.gd` `ENVELOPE_*`). 카드는 아이템과 같은 `item card.tscn`(card 5)
+- [x] **시너지 봉투는 남은 골드로 구매**: 1/3/5장 카드 중 1장. 카드는 아이템과 같은 `item card.tscn`(card 5)
+  - 가격은 봉투를 눌러 연 팝업 안(봉투 밑 동전 + 가격)에서만 보임. 못 사면 빨간 글씨, 구매 시도하면 가격 칸이 흔들림. 바깥 가격 줄은 숨김
+  - 라운드별 가격: `Global.get_envelope_price` = 그날 목표 × `ENVELOPE_PRICE_RATIO`(0.3/0.5/0.9) 반올림. 특정 라운드만 직접 정하려면 `ENVELOPE_PRICE_OVERRIDE`에 `{난이도: {라운드: [1장, 3장, 5장]}}`
+- [x] 카드 글 넘침: 칸을 넘는 카드만 글자를 줄임 (`UIFactory.fit_label`, 보상 카드·인벤토리 상세 칸). 원래 넘치던 10장 고침
 - [x] 버섯가죽 가방(시작 아이템): 모든 모종 +1 (`Global.apply_start_item`). 효과 글은 준비 화면 가운데 아래 패널(`skin effect panel`)에 표시, 글은 `Global.start_item_effect`
 - [x] 설정·난이도 창 열기/닫기 연출을 보상 화면 패턴(배경 0→0.8, scale 0→1 QUART)으로 통일 (`UIFactory.popup_in/out`)
 - [x] 준비 화면에서 패드 A 버튼이 안 먹던 문제 수정 (`_unhandled_key_input` → `_unhandled_input`)
