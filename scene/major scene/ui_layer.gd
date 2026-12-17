@@ -41,6 +41,9 @@ func _ready() -> void:
 	onready_text_anim()
 	
 	coin_anim.play("default")
+	coin_anim.add_to_group("hud_coin")   # 주운 동전이 날아올 곳 (script/pickup_feel.gd)
+	_gold_shown = Global.current_gold
+	current_gold.text = str(Global.format_num_custom(Global.current_gold)) + " G"
 	# 스킬 트리 액티브 기술 표시 (단비, 시간 멈춰!)
 	add_child(preload("res://script/skill_hud.gd").new())
 	# Tab 창 탭 (아이템/시너지/특성/스탯/도감)
@@ -125,13 +128,26 @@ func set_daytime(day, hour, minute):
 	
 	
 	
+var _gold_shown := 0.0
+var _gold_tween: Tween
 func gold_changed():
-	current_gold.text = str(Global.format_num_custom(Global.current_gold)) + " G"
+	# 골드가 늘면 숫자가 빠르게 올라감 (script/pickup_feel.gd). 줄면 바로
+	if _gold_tween and _gold_tween.is_valid():
+		_gold_tween.kill()
+	if PickupFeel.on and is_node_ready() and Global.current_gold > _gold_shown:
+		_gold_tween = create_tween()
+		_gold_tween.tween_method(_show_gold, _gold_shown, float(Global.current_gold), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	else:
+		_show_gold(Global.current_gold)
 	goal_gold.text = str(Global.format_num_custom(Global.get_clear_requirement(Global.current_round))) + " G"
 	Global.tween_ddiyong(gold_label)
 	day_label2.text = "DAY %d / %d" % [Global.current_round, Global.get_max_round()]
 	goal_gold_label.text = "목표 금액: " + str(Global.format_num_custom(Global.get_clear_requirement(Global.current_round))) + " G"
 	
+func _show_gold(v: float) -> void:
+	_gold_shown = v
+	current_gold.text = str(Global.format_num_custom(int(round(v)))) + " G"
+
 func _on_button_pressed() -> void:
 	Global.additional_move_speed += 30
 	Global.stat_refresh()

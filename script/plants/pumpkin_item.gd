@@ -71,15 +71,8 @@ func _on_area_entered(area: Area2D) -> void:
 	tween.tween_callback(func(): queue_free())
 
 func money_get_anim(money):
-	$Label.visible = true
-	$Label.text = "+ " + str(Global.format_num_custom(money * incr_redu_ratio)) + " G"
-	var target_y = $Label.position.y - 80
-	var tween = create_tween()
-	var alpha_tween = create_tween()
-	tween.tween_property($Label, "position:y", target_y, 1)\
-		.set_ease(Tween.EASE_IN)\
-		.set_trans(Tween.TRANS_CUBIC)
-	alpha_tween.tween_property($Label, "modulate", Color(1,1,1,0), 0.5).set_delay(0.5)
+	# "+N G" 글자 + 동전 날아가기 (script/pickup_feel.gd)
+	PickupFeel.money_label($Label, money)
 
 
 

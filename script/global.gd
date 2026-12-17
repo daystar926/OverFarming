@@ -606,7 +606,7 @@ func create_collect_tween(node: Node) -> Tween:
 	tween.tween_property(node, "scale", Vector2(0, 0), 0.13)\
 		.set_ease(Tween.EASE_IN)\
 		.set_trans(Tween.TRANS_EXPO)
-	AudioManager.play_sfx("item collect", 0.15)
+	AudioManager.play_sfx("item collect", 0.0, PickupFeel.next_pitch())  # 연속으로 주우면 높아짐 (script/pickup_feel.gd)
 	return tween
 
 # 3. CanvasLayer로 reparent (화면 좌표계 유지)

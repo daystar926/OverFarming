@@ -92,7 +92,7 @@ func stop_bgm(fade_time: float = FADE_TIME) -> void:
 			tween.tween_callback(p.stop)
 
 
-func play_sfx(key: String, pitch_variation: float = 0.0) -> void:
+func play_sfx(key: String, pitch_variation: float = 0.0, base_pitch: float = 1.0) -> void:
 	if not sfx_library.has(key):
 		push_warning("SFX 키를 찾을 수 없습니다: %s" % key)
 		return
@@ -103,7 +103,7 @@ func play_sfx(key: String, pitch_variation: float = 0.0) -> void:
 
 	player.stream = _get_stream(sfx_library[key])
 	player.volume_db = SFX_DB + float(SFX_VOLUME_OFFSET.get(key, 0.0))
-	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	player.pitch_scale = base_pitch + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 
 
