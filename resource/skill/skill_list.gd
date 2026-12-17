@@ -43,7 +43,7 @@ const NODES := [
 	{"id": "g4c", "dir": 0, "tier": 4, "slot": 2, "name": "느긋한 농부", "kind": "작물", "icon": P + "rice item.png",
 		"desc": "오래 걸리는 작물(쌀·밀·호박)\n성장시간 가속 +25%"},
 	{"id": "g5a", "dir": 0, "tier": 5, "slot": 0, "name": "단비", "kind": "액티브", "icon": I + "2017.png",
-		"desc": "하루 1번 Shift / 패드 X:\n10초 동안 모든 작물 4배 빨리 자람"},
+		"desc": "하루 1번 {skill}:\n10초 동안 모든 작물 4배 빨리 자람"},
 	{"id": "g5b", "dir": 0, "tier": 5, "slot": 1, "name": "사계절", "kind": "규칙", "icon": P + "wheat item.png",
 		"desc": "다 자란 작물을 20초 동안 두면\n저절로 수확돼서 떨어짐"},
 
@@ -145,7 +145,7 @@ const NODES := [
 	{"id": "f5a", "dir": 5, "tier": 5, "slot": 0, "name": "허수아비 일꾼", "kind": "소환", "icon": I + "1007.png",
 		"desc": "허수아비가 밭을 천천히 돌며\n다 자란 작물을 수확해 줌"},
 	{"id": "f5b", "dir": 5, "tier": 5, "slot": 1, "name": "시간 멈춰!", "kind": "액티브", "icon": I + "2001.png",
-		"desc": "하루 1번 Shift / 패드 X:\n10초 동안 시계만 멈춤 (작물은 계속 자람)"},
+		"desc": "하루 1번 {skill}:\n10초 동안 시계만 멈춤 (작물은 계속 자람)"},
 ]
 
 static func get_data(id: String) -> Dictionary:

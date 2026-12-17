@@ -22,6 +22,8 @@ func _ready() -> void:
 		tabs.add_child(tab)
 		tab_buttons.append(tab)
 	_select_category(0)
+	# 패드/키보드를 바꾸면 조작 안내도 그 장치 것으로
+	Settings.input_device_changed.connect(func(_pad): _select_category(current_category))
 	# 열릴 때 살짝 튀어나오는 연출
 	UIFactory.popup_in(self, frame, $dim)
 
@@ -53,6 +55,9 @@ func _select_category(index: int) -> void:
 	for child in rows.get_children():
 		child.queue_free()
 	for item in Settings.CATEGORIES[index]["items"]:
+		var device: String = item.get("device", "")
+		if device != "" and (device == "pad") != Settings.using_pad:
+			continue
 		rows.add_child(_make_row(item))
 
 # ---------------- 줄 만들기 ----------------
@@ -64,6 +69,8 @@ func _make_row(item: Dictionary) -> Control:
 		for line in item["lines"]:
 			box.add_child(_make_label("  " + line, 27, UIFactory.COLOR_DARK, 0))
 		return box
+	if item["type"] == "button":
+		return _make_action_row(item)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -92,6 +99,27 @@ func _make_row(item: Dictionary) -> Control:
 		refresh.call())
 	right.pressed.connect(func():
 		Settings.set_value(key, _step(item, Settings.get_value(key), 1))
+		refresh.call())
+	refresh.call()
+	return row
+
+## 한 번 누르는 버튼 줄 (예: 튜토리얼 켜기). 누르면 버튼이 꺼지고 done 글로 바뀜
+func _make_action_row(item: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var name_label := _make_label(item["label"], 44, UIFactory.COLOR_DARK, 0)
+	name_label.custom_minimum_size = Vector2(380, 0)
+	row.add_child(name_label)
+	var btn := _make_button(item["button"], Vector2(440, 96), 36)
+	row.add_child(btn)
+	var action: String = item["action"]
+	var refresh := func():
+		var done := Settings.action_done(action)
+		btn.disabled = done
+		btn.modulate = Color(1, 1, 1, 0.6) if done else Color.WHITE
+		btn.get_node("Label").text = item["done"] if done else item["button"]
+	btn.pressed.connect(func():
+		Settings.run_action(action)
 		refresh.call())
 	refresh.call()
 	return row

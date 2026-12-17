@@ -25,7 +25,7 @@ const TEXT_GOLD := Color(1.0, 0.82, 0.2)
 
 ## 성장 배율 (작물 _process 에서 delta 에 곱함)
 static func speed(plant: Node) -> float:
-	return Global.skill_grow_mult() * float(plant.get_meta("skill_speed", 1.0))
+	return Global.skill_grow_mult() * float(plant.get_meta("skill_speed", 1.0)) * Global.game_speed
 
 ## 지금 수확할 수 있나 (수확 판정이 켜져 있나)
 static func is_ripe(plant: Node) -> bool:

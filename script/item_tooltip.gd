@@ -7,8 +7,8 @@ extends Control
 
 const PANEL := preload("res://Assets/images/UI/panel 5.png")
 const PX := 8
-const WIDTH := 560.0          # 창 너비 (70픽셀 × 8)
-const PAD := 32.0             # 안쪽 여백 (4픽셀 × 8)
+const WIDTH := 608.0          # 창 너비 (76픽셀 × 8)
+const PAD := 48.0             # 안쪽 여백: 테두리 24 + 제목 글자(40) 절반 남짓 (UIFactory.text_pad), 8px 단위
 const GAP := 16.0             # 칸과 창 사이
 const SCREEN := Vector2(1920, 1080)
 const LAYER := 4              # 마우스 커서(GlobalCanvas, 5) 바로 아래
@@ -21,7 +21,7 @@ var _bg: NinePatchRect
 var _labels: Array[Label] = []   # 이름, 등급, 효과, 설명
 
 static func show_for(anchor: Control, item: ItemResource, level: int = 0) -> void:
-	if item == null or not anchor.is_inside_tree():
+	if item == null or not anchor.is_inside_tree() or not _still_pointed(anchor):
 		return
 	_get_inst(anchor)._show(anchor, item, level)
 
@@ -80,11 +80,27 @@ func _init() -> void:
 		add_child(l)
 		_labels.append(l)
 	_labels[3].modulate = Color(1, 1, 1, 0.8)  # 설명(농담)은 살짝 흐리게
+	_labels[2].label_settings.line_spacing = GuidebookPanel.OPTION_LINE_SPACING  # 효과 글 줄간격
 
 func _process(_delta: float) -> void:
 	# 칸이 사라지거나 숨겨지면 같이 닫음
 	if visible and (not is_instance_valid(_anchor) or not _anchor.is_visible_in_tree()):
 		hide_all()
+		return
+	# 창이 닫히며 칸이 화면 밖으로 밀려나면 mouse_exited 가 안 올 수 있음 (Tab 창 닫은 뒤 정보 창이 남던 버그)
+	# → 커서가 실제로 칸 위에 있거나, 패드 포커스가 화면 안 칸에 있을 때만 유지
+	if visible and not _still_pointed(_anchor):
+		hide_all()
+
+static func _anchor_rect(anchor: Control) -> Rect2:
+	var xf := anchor.get_global_transform_with_canvas()
+	return Rect2(xf.origin, anchor.size * xf.get_scale())
+
+static func _still_pointed(anchor: Control) -> bool:
+	var rect := _anchor_rect(anchor)
+	if rect.has_point(anchor.get_viewport().get_mouse_position()):
+		return true
+	return anchor.has_focus() and Rect2(Vector2.ZERO, SCREEN).encloses(rect)
 
 func _show(anchor: Control, item: ItemResource, level: int) -> void:
 	_anchor = anchor

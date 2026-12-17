@@ -10,6 +10,10 @@ const PANEL7 := preload("res://Assets/images/UI/panel 7.png")
 const PX := 8
 const PAGES := ["작물", "아이템", "시너지"]
 const RARITY_HEAD := ["", "1성", "2성", "3성", "유니크"]
+## 도감 아이템·시너지 아이콘 크기: 작물 아이콘(12픽셀 × 8 = 96px)과 맞춤 (원래 18픽셀 × 8 = 144px 라 상자에 꽉 찼음)
+const ICON_PX := 96
+## 효과(옵션) 글 줄간격 (도감·Tab 창 칸, 정보 창 공통)
+const OPTION_LINE_SPACING := 10.0
 
 ## 작물 9종 (밭 crop_id 1~9 순서). 스탯 탭도 이 표를 씀
 const CROPS := [
@@ -133,7 +137,7 @@ func _build_items() -> void:
 		_page_root.add_child(_head("%s  (%d)" % [RARITY_HEAD[r], by_rarity[r].size()]))
 		var grid := _grid(6)
 		for it in by_rarity[r]:
-			grid.add_child(ItemBox.make(it, 0, ItemBox.BOX_TX, true))
+			grid.add_child(ItemBox.make(it, 0, ItemBox.BOX_TX, true, ICON_PX))
 
 func _build_synergies() -> void:
 	var grid := _grid(2)
@@ -144,7 +148,7 @@ func _build_synergies() -> void:
 		it.item_option = Synergy.DATA[id]["desc"]
 		var lv := int(Global.synergy_levels.get(id, 0))
 		var title: String = it.item_name + ("  Lv%d" % lv if lv > 0 else "")
-		grid.add_child(info_cell(ItemBox.make(it, lv), title, it.item_option))
+		grid.add_child(info_cell(ItemBox.make(it, lv, ItemBox.BOX_TX, false, ICON_PX), title, it.item_option))
 
 # ---------------- 공용 조각 ----------------
 func _grid(cols: int) -> GridContainer:
@@ -183,6 +187,7 @@ static func make_info_cell(box: ItemBox, title: String, body: String, w: float) 
 	t.custom_minimum_size = Vector2(tw, 52)
 	col.add_child(t)
 	var b := UIFactory.label(UIFactory.wrap_words(body, 28, tw - 8, 12), 28, UIFactory.COLOR_TEXT, 12)
+	b.label_settings.line_spacing = OPTION_LINE_SPACING
 	b.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	b.custom_minimum_size = Vector2(tw, 0)
 	col.add_child(b)

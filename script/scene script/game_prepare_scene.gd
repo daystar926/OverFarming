@@ -29,6 +29,19 @@ func _ready() -> void:
 	shelf_outline = OutlineHighlight.attach(shelf_sprite)
 	stairs_outline = OutlineHighlight.attach($"playerble map/stairs/stairs")
 	_setup_arrows()
+	# 이름표 패널을 글에 맞춤 (주황 부분 기준 글자 크기 절반 여유)
+	UIFactory.fit_panel(book_panel, book_label)
+	UIFactory.fit_panel(shelf_panel, shelf_label)
+	UIFactory.fit_panel(game_start_panel, game_start_label)
+	skin_name_change()
+	_update_tuto_text()
+	Settings.input_device_changed.connect(func(_pad): _update_tuto_text())
+
+## 왼쪽 아래 조작 안내: 패드가 연결됐거나 패드를 쓰면 패드 버튼, 키보드·마우스를 쓰면 키보드 키
+const TUTO_KEYBOARD := "이동: W, A, S, D\n작물 심기: 마우스 우클릭\n상호작용/수확: 마우스 좌클릭\n회수: Q\n배속: <, >\n작물 선택: 숫자 키/마우스 스크롤\n인벤토리: Tab"
+const TUTO_PAD := "이동: 왼쪽 스틱\n작물 심기: R2\n상호작용/수확: L2\n회수: Y\n작물 선택: L1, R1\n인벤토리: Back"
+func _update_tuto_text() -> void:
+	tuto_label.text = TUTO_PAD if Settings.using_pad else TUTO_KEYBOARD
 
 # 키보드 Space 와 게임패드 A 모두 받도록 _unhandled_input 사용
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,8 +77,11 @@ func open_difficulty_panel() -> void:
 		Global.time_start())
 	difficulty_panel.chosen.connect(func(i: int):
 		Global.difficulty = i
-		# 게임 화면 전에 튜토리얼 복도 (필요 없으면 복도 끝 계단으로 바로)
-		GlobalCanvas.white_transition("res://scene/major scene/tutorial_hall.tscn"))
+		# 처음 한 번만 게임 화면 전에 튜토리얼 복도 (본 뒤로는 바로 게임. 설정 > 조작 > 튜토리얼 켜기 로 다시 봄)
+		if Global.tutorial_seen:
+			GlobalCanvas.white_transition("res://scene/major scene/main_game.tscn")
+		else:
+			GlobalCanvas.white_transition("res://scene/major scene/tutorial_hall.tscn"))
 	$CanvasLayer.add_child(difficulty_panel)
 
 func skin_change_mod():
@@ -203,29 +219,55 @@ func _on_stairs_area_exited(area: Area2D) -> void:
 	ui_selected = 0
 
 
+## 화살표: 잠긴 것도 전부 돌아보며 구경 (1 → 2 → … → 마지막 → 1)
 func _on_skin_left_button_pressed() -> void:
 	Global.tween_ddiyong($"CanvasLayer/skin change con/skin left button")
-	if Global.start_item == Global.start_item_list.size():
-		Global.start_item = 1
-	else:
-		Global.start_item += 1
+	Global.start_item = wrapi(Global.start_item + 1, 1, Global.start_item_list.size() + 1)
 	skin_name_change()
 	Global.start_item_change()
 
 func _on_skin_right_button_pressed() -> void:
 	Global.tween_ddiyong($"CanvasLayer/skin change con/skin right button")
-	if Global.start_item == 1:
-		Global.start_item = 2
-	else:
-		Global.start_item -= 1
+	Global.start_item = wrapi(Global.start_item - 1, 1, Global.start_item_list.size() + 1)
 	skin_name_change()
 	Global.start_item_change()
 
+## 이름·효과 글 + 잠김 표시. 잠긴 것은 적용 버튼을 끄고 "잠겨있음", 효과 창에 해금 조건 한 줄 더
+const LOCKED_BUTTON_TINT := Color(0.6, 0.6, 0.6)
 func skin_name_change():
-	skin_name_label.text = str(Global.start_item_name[Global.start_item])
-	skin_effect_label.text = str(Global.start_item_effect.get(Global.start_item, ""))
+	var id: int = Global.start_item
+	var unlocked := Global.is_start_item_unlocked(id)
+	skin_name_label.text = str(Global.start_item_name[id])
+	var effect := str(Global.start_item_effect.get(id, ""))
+	if not unlocked:
+		effect += "\n해금: " + str(Global.start_item_unlock_text[id])
+	skin_effect_label.text = effect
+	_fit_effect_panel()
+	skin_apply_button.disabled = not unlocked
+	skin_apply_button.modulate = Color.WHITE if unlocked else LOCKED_BUTTON_TINT
+	$"CanvasLayer/skin change con/skin apply button/skin apply label".text = "적용" if unlocked else "잠겨있음"
+
+## 효과 창 크기를 글에 맞춤: 패널(panel 5, 8배) 안쪽 주황 부분 기준으로 위아래·양옆에 글자 크기 절반 여유
+func _fit_effect_panel() -> void:
+	var nine: NinePatchRect = skin_effect_panel.get_node("NinePatchRect")
+	var bd := UIFactory.panel_border(nine.texture)
+	var pad := ceilf(skin_effect_label.label_settings.font_size / 2.0)
+	var need := UIFactory.text_size(skin_effect_label) + Vector2(pad, pad) * 2
+	var size_px := Vector2(ceilf(need.x / 8.0) + bd[0] + bd[2], ceilf(need.y / 8.0) + bd[1] + bd[3])
+	size_px.x = maxf(size_px.x, 100)
+	var panel_size := size_px * 8
+	nine.size = size_px
+	# 글(전체 칸 가운데)이 주황 부분 가운데에 오게 위아래 테두리 차이만큼 내림
+	skin_effect_label.offset_top = (bd[1] - bd[3]) * 4.0
+	skin_effect_panel.offset_left = -panel_size.x / 2
+	skin_effect_panel.offset_right = panel_size.x / 2
+	skin_effect_panel.offset_top = -28 - panel_size.y
+	skin_effect_panel.offset_bottom = -28
+	skin_effect_panel.pivot_offset = panel_size / 2
 
 func _on_skin_apply_button_pressed() -> void:
+	if not Global.is_start_item_unlocked(Global.start_item):
+		return
 	Global.tween_ddiyong($"CanvasLayer/skin change con/skin apply button")
 	skin_change_mod_exit()
 	tuto_label_show()

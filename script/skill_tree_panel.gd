@@ -61,18 +61,24 @@ func _ready() -> void:
 	add_child(_frame)
 
 	_np(_frame, Vector2(80, 40), Vector2(1200, 1000))
-	_lab(_frame, "스킬 트리", Vector2(80, 58), Vector2(1200, 70), 56)
-	_dirs_label = _lab(_frame, "", Vector2(990, 70), Vector2(270, 44), 28, false, false)
+	# 제목: 왼쪽 위 (가운데 두면 트리 맨 위 칸과 겹침). 주황 부분에서 글자 크기 절반 띄움
+	_lab(_frame, "스킬 트리", Vector2(80 + UIFactory.text_pad(56), 90), Vector2(400, 70), 56, true, false)
+	_dirs_label = _lab(_frame, "", Vector2(960, 92), Vector2(270, 44), 28, false, false)
 	_tree_layer = Control.new()
 	_tree_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_tree_layer)
 	_build_right()
-	_lab(_frame, "금색 V 확정(못 바꿈)    파랑 + 이번에 찍음    좌클릭·A 찍기    우클릭·Shift·X 빼기    Esc·B 닫기",
-		Vector2(0, 1044), Vector2(1920, 36), 24)
+	var help := _lab(_frame, _help_text(), Vector2(0, 1044), Vector2(1920, 36), 24)
+	Settings.input_device_changed.connect(func(_pad): help.text = _help_text())
 
 	_rebuild()
 	UIFactory.popup_in(self, _frame, _dim)
 	(func(): _focus_selected()).call_deferred()
+
+## 아래 도움말: 패드/키보드에 맞춰
+func _help_text() -> String:
+	var keys := "A 찍기    X 빼기    B 닫기" if Settings.using_pad else "좌클릭 찍기    우클릭·Shift 빼기    Esc 닫기"
+	return "금색 V 확정(못 바꿈)    파랑 + 이번에 찍음    " + keys
 
 # ---------------------------------------------------------------- 규칙
 
@@ -309,12 +315,12 @@ func _focus_selected() -> void:
 
 func _build_right() -> void:
 	_np(_frame, Vector2(1320, 40), Vector2(520, 1000))
-	_lab(_frame, "남은 크리스탈", Vector2(1320, 62), Vector2(520, 52), 38)
-	_tex(_frame, CRY, Vector2(1420, 118), 6.5)
-	_cry_label = _lab(_frame, "", Vector2(1486, 110), Vector2(320, 76), 60, true, false)
-	_warn_label = _lab(_frame, "확정 안 하고 닫으면 파란 칸은 취소돼요", Vector2(1340, 186), Vector2(480, 32), 21, false)
+	_lab(_frame, "남은 크리스탈", Vector2(1320, 80), Vector2(520, 52), 38)
+	_tex(_frame, CRY, Vector2(1420, 128), 6.5)
+	_cry_label = _lab(_frame, "", Vector2(1486, 120), Vector2(320, 76), 60, true, false)
+	_warn_label = _lab(_frame, "확정 안 하고 닫으면 파란 칸은 취소돼요", Vector2(1340, 194), Vector2(480, 32), 21, false)
 	_warn_label.label_settings.font_color = Color(0.16, 0.36, 0.7)
-	_mastery_label = _lab(_frame, "", Vector2(1340, 220), Vector2(480, 66), 21, false)
+	_mastery_label = _lab(_frame, "", Vector2(1340, 226), Vector2(480, 66), 21, false)
 	_mastery_label.label_settings.font_color = Color(0.55, 0.38, 0.02)
 	var sep := ColorRect.new()
 	sep.color = Color(UIFactory.COLOR_DARK, 0.35)
@@ -389,7 +395,7 @@ func _refresh_right() -> void:
 		_detail_star.visible = n["tier"] == 5
 		_meta_label.text = "%s %d단계%s · [%s]" % [SkillList.DIRS[n["dir"]]["name"], n["tier"], " · 궁극" if n["tier"] == 5 else "", n["kind"]]
 		_name_label.text = n["name"]
-		_desc_label.text = n["desc"]
+		_desc_label.text = Settings.ctl(n["desc"])
 		var group: Array = SkillList.group_of(n["dir"], n["tier"])
 		var block := ""
 		var color := Color(0.62, 0.2, 0.2)

@@ -1,0 +1,4 @@
+# 줄끝은 항상 LF로 둔다.
+# 윈도우 Git(core.autocrlf=true)이 CRLF로 바꾸면 .tscn 안 여러 줄 텍스트에 \r 이 끼어
+# Godot 라벨에 빈 줄이 생긴다(행간이 두 배로 보임).
+* text=auto eol=lf

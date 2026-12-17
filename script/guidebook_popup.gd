@@ -1,6 +1,6 @@
 extends Control
 ## 준비 화면 책: 도감만 창으로 띄움. GuidebookPanel.open_popup(부모) 로 연다
-## 배경 0→0.8 + 창 scale 0→1 (UIFactory.popup_in), 닫기 = 버튼 / Esc / Tab / 패드 B
+## 배경 0→0.8 + 창이 화면 위에서 내려옴 (UIFactory.drop_in, 게임 화면 Tab 창과 같은 움직임), 닫기 = 버튼 / Esc / Tab / 패드 B
 
 signal closed
 
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_frame.add_child(close_btn)
 
 	AudioManager.play_sfx("card hover")
-	UIFactory.popup_in(self, _frame, _dim)
+	UIFactory.drop_in(self, _frame, _dim)
 
 func _input(event: InputEvent) -> void:
 	if _closing:
@@ -62,6 +62,6 @@ func close() -> void:
 		return
 	_closing = true
 	ItemTooltip.hide_all()
-	UIFactory.popup_out(self, _frame, _dim, func():
+	UIFactory.drop_out(self, _frame, _dim, func():
 		closed.emit()
 		queue_free())

@@ -83,6 +83,82 @@ static func popup_out(owner: Node, frame: Control, dim: ColorRect, done: Callabl
 	t.tween_property(dim, "color:a", 0.0, 0.2)
 	t.tween_callback(done)
 
+## 위에서 내려오기 (게임 화면 Tab 창과 같은 움직임: 화면 위 밖 → 제자리, 0.5초 QUART)
+static func drop_in(owner: Node, frame: Control, dim: ColorRect) -> void:
+	var y := frame.position.y
+	frame.set_meta("drop_y", y)
+	frame.position.y = -frame.size.y - 40.0
+	dim.color.a = 0.0
+	var t := owner.create_tween().set_ignore_time_scale(true)
+	t.tween_property(dim, "color:a", 0.8, 0.3)
+	t.parallel().tween_property(frame, "position:y", y, 0.5)\
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+
+## 위로 올라가며 닫기, 끝나면 done 호출
+static func drop_out(owner: Node, frame: Control, dim: ColorRect, done: Callable) -> void:
+	var t := owner.create_tween().set_ignore_time_scale(true)
+	t.tween_property(frame, "position:y", -frame.size.y - 40.0, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
+	t.parallel().tween_property(dim, "color:a", 0.0, 0.3).set_delay(0.1)
+	t.tween_callback(done)
+
+# ---------------- 글 상자 여백 ----------------
+## 규칙: 패널 테두리(흰 선 포함) 안쪽 주황 부분에서 글자까지 사방으로 글자 크기의 절반 이상 띄운다
+## panel 5 기준 테두리 3픽셀 × 8 = 24px → 여백 = 24 + 글자 크기 / 2 (text_pad)
+const PANEL_BORDER_PX := 24.0
+static var _border_cache := {}
+
+## 테두리 안쪽 여백까지 합친 글 여백 (panel 5 처럼 테두리 3픽셀 × 8배 패널)
+static func text_pad(font_size: int) -> float:
+	return PANEL_BORDER_PX + ceilf(font_size / 2.0)
+
+## 패널 그림의 테두리 두께 (원본 픽셀) [왼, 위, 오, 아래]: 가운데 색(주황)이 나올 때까지 셈
+static func panel_border(tex: Texture2D) -> Array:
+	# 키는 경로 글자 (텍스처를 붙잡아 두면 종료 때 남은 리소스 경고가 남)
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id())
+	if _border_cache.has(key):
+		return _border_cache[key]
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var inner := img.get_pixel(w / 2, h / 2)
+	var out := [0, 0, 0, 0]
+	var dirs := [[Vector2i(0, h / 2), Vector2i(1, 0)], [Vector2i(w / 2, 0), Vector2i(0, 1)],
+		[Vector2i(w - 1, h / 2), Vector2i(-1, 0)], [Vector2i(w / 2, h - 1), Vector2i(0, -1)]]
+	for i in 4:
+		var p: Vector2i = dirs[i][0]
+		while p.x >= 0 and p.y >= 0 and p.x < w and p.y < h and not img.get_pixelv(p).is_equal_approx(inner):
+			out[i] += 1
+			p += dirs[i][1]
+	_border_cache[key] = out
+	return out
+
+## 라벨 글이 차지하는 크기 (가장 긴 줄 너비, 줄 수 × 줄 높이 + 줄간격, 외곽선 포함)
+static func text_size(l: Label) -> Vector2:
+	var ls := l.label_settings
+	var fs := ls.font_size
+	var lines := l.text.split("\n")
+	var w := 0.0
+	for line in lines:
+		w = maxf(w, ls.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var h := lines.size() * ls.font.get_height(fs) + (lines.size() - 1) * ls.line_spacing
+	return Vector2(w + ls.outline_size, h + ls.outline_size)
+
+## 라벨 둘레에 NinePatch 패널 크기를 맞춤 (주황 부분 기준 사방 글자 크기 절반 여유).
+## 패널은 원본 픽셀 단위로 커지고(NinePatch 가 안 깨짐), 주황 부분 가운데가 라벨 가운데에 옴.
+## 라벨과 패널은 같은 부모 아래 형제여야 함. 라벨은 가운데 정렬. min_px: 패널 최소 크기 (원본 픽셀)
+static func fit_panel(panel: NinePatchRect, l: Label, min_px := Vector2.ZERO) -> void:
+	var k := panel.scale
+	var bd := panel_border(panel.texture)
+	var pad := ceilf(l.label_settings.font_size / 2.0)
+	var need := text_size(l) + Vector2(pad, pad) * 2
+	var px := Vector2(ceilf(need.x / k.x) + bd[0] + bd[2], ceilf(need.y / k.y) + bd[1] + bd[3]).max(min_px)
+	var center := l.position + l.size / 2.0
+	panel.size = px
+	var inner_center := Vector2(bd[0] + (px.x - bd[0] - bd[2]) / 2.0, bd[1] + (px.y - bd[1] - bd[3]) / 2.0) * k
+	panel.position = (center - inner_center).round()
+
 # ---------------- 글자 넘침 방지 ----------------
 ## 글이 라벨 칸을 넘치면 글자 크기를 줄여 맞춘다 (줄바꿈은 그대로, 넘치지 않으면 원래 크기).
 ## 라벨 설정은 처음 한 번 복제해서 다른 카드에 영향이 없게 한다.

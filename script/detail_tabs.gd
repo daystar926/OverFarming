@@ -307,7 +307,7 @@ func _build_traits() -> void:
 		var it := ItemResource.new()
 		it.item_id = 3000 if int(d["tier"]) == 5 else 0   # ★(5단) 은 금색 상자
 		it.item_name = d["name"]
-		it.item_option = String(d["desc"]).replace("\n", " ")
+		it.item_option = Settings.ctl(String(d["desc"])).replace("\n", " ")
 		it.icon = load(d["icon"])
 		it.set_meta("kind", "%s %d단 특성" % [SkillList.DIRS[d["dir"]]["name"], d["tier"]])
 		var title := "%s  (%s %d단)" % [d["name"], SkillList.DIRS[d["dir"]]["name"], d["tier"]]

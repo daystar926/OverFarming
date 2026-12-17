@@ -194,6 +194,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 배속: 0 = 멈춤, 1 = 1배, 2 = 2배 (최대 2배). 버튼 하나로 1배 → 2배 → 멈춤 → 1배 순서로 바뀜
 ## 멈춤은 Engine.time_scale 을 0으로 만들지 않고 Global.set_game_paused("speed") 로 월드만 멈춘다
+## 2배는 엔진 배속이 아니라 Global.game_speed (작물 성장·이동·수확물 퍼짐·하루 시계만 빨라지고 이펙트는 그대로)
 const MAX_TIME_SCALE := 2
 const SPEED_ICONS := {
 	0: preload("res://Assets/images/UI/icon pause.png"),
@@ -202,7 +203,8 @@ const SPEED_ICONS := {
 }
 func engine_speed_setting(): # 시간 배속 감속 잠금은 클리어씬 소환함수, next_day_start() 함수에서 처리
 	current_time_scale = clampi(current_time_scale, 0, MAX_TIME_SCALE)
-	Engine.time_scale = maxf(current_time_scale, 1)
+	Engine.time_scale = 1.0
+	Global.game_speed = maxf(current_time_scale, 1)
 	Global.set_game_paused("speed", current_time_scale == 0)
 	var icon: Texture2D = SPEED_ICONS[current_time_scale]
 	speed_button.texture_normal = icon
@@ -385,6 +387,8 @@ func detail_panel_open():
 func _on_detail_panel_close_button_pressed() -> void:
 	is_detail_opened = false
 	ItemTooltip.hide_all()
+	# 클릭으로 포커스를 받은 칸이 닫힌 뒤에도 정보 창을 붙잡지 않게
+	get_viewport().gui_release_focus()
 	button_disable()
 	var tween = create_tween()
 	tween.set_ignore_time_scale(true)

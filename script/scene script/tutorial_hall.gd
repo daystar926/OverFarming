@@ -6,23 +6,24 @@ extends Node2D
 ## 안내판 수를 바꾸려면 장면의 stations 밑 station 노드와 아래 STEPS 를 같이 늘리거나 줄이면 됨
 ## 여기서 쓴 씨앗·골드·밭은 게임 화면이 시작할 때 Global.reset_for_new_game() 으로 처음 상태가 됨
 
+## 글 속 {move} 같은 자리는 지금 쓰는 장치(패드/키보드) 키 이름으로 바뀜 (Settings.ctl)
 ## try: 해 볼 것 ("" = 설명만). plot: 책 앞 연습 밭 ("" = 없음)
 ##   empty = 빈 흙 (직접 심기), ripe = 다 자란 작물 (수확·줍기), grow = 자라는 중인 작물 (뽑기)
 const STEPS := [
 	{"title": "이동", "try": "move", "plot": "",
-		"text": "W A S D / 왼쪽 스틱으로 걸어요.\n안내가 필요 없으면 오른쪽 끝 계단까지 쭉 가면 바로 농장이에요!"},
+		"text": "{move} 로 걸어요.\n안내가 필요 없으면 오른쪽 끝 계단까지 쭉 가면 바로 농장이에요!"},
 	{"title": "심기", "try": "plant", "plot": "empty",
-		"text": "숫자 키 · 마우스 휠 / L1 · R1 로 아래 작물 칸에서 작물을 골라요.\n흙 위에서 우클릭 / R2 를 누르면 심어져요. (복도에선 금방 자라요)"},
+		"text": "{slot} 로 아래 작물 칸에서 작물을 골라요.\n흙 위에서 {plant} 를 누르면 심어져요. (복도에선 금방 자라요)"},
 	{"title": "수확", "try": "gold", "plot": "ripe",
-		"text": "다 자라서 밝아진 작물 위에서 좌클릭 / L2 를 누르면 수확!\n떨어진 수확물을 주워야 골드가 들어와요."},
+		"text": "다 자라서 밝아진 작물 위에서 {harvest} 를 누르면 수확!\n떨어진 수확물을 주워야 골드가 들어와요."},
 	{"title": "뽑기", "try": "remove", "plot": "grow",
-		"text": "Q / Y 를 누르면 밟고 있는 작물을 뽑아요. 수확하거나 뽑으면 씨앗이 돌아와요.\n작물 칸의 숫자 = 남은 씨앗. 그만큼 동시에 심을 수 있어요."},
+		"text": "{remove} 를 누르면 밟고 있는 작물을 뽑아요. 수확하거나 뽑으면 씨앗이 돌아와요.\n작물 칸의 숫자 = 남은 씨앗. 그만큼 동시에 심을 수 있어요."},
 	{"title": "하루", "try": "", "plot": "",
 		"text": "아침 8시 ~ 저녁 6시가 하루. 밤에 그날 목표 골드를 확인해요.\n넘으면 목표만큼 내고 다음 날로, 못 넘으면 게임 오버!"},
 	{"title": "보상", "try": "", "plot": "",
 		"text": "목표를 넘기면 아이템 카드 3장 중 1장을 골라요.\n남은 골드로 시너지 봉투를 사서 밭 배치 보너스도 얻어요."},
 	{"title": "특성", "try": "", "plot": "",
-		"text": "Tab / Back: 아이템 · 시너지 · 특성 · 스탯 · 도감\nEsc 메뉴 > 특성: 크리스탈로 특성을 찍어요. 기술은 Shift / X"},
+		"text": "{inven}: 아이템 · 시너지 · 특성 · 스탯 · 도감\n{menu} 메뉴 > 특성: 크리스탈로 특성을 찍어요. 기술은 {skill}"},
 ]
 const INTRO := {"title": "튜토리얼 복도",
 	"text": "책 앞에 서면 설명이 나오고, 앞의 밭에서 직접 해 볼 수 있어요.\n안내가 필요 없으면 오른쪽 끝 계단까지 쭉 걸어가세요 →"}
@@ -63,6 +64,9 @@ const CAM_TOP := -120                     # 카메라 위 끝: 위 설명 창(~1
 @onready var info_title: Label = $CanvasLayer/info/title
 @onready var info_done: Label = $CanvasLayer/info/done
 @onready var info_body: Label = $CanvasLayer/info/body
+@onready var info_bg: NinePatchRect = $CanvasLayer/info/bg
+const INFO_W := 1200.0     # 설명 창 너비
+const INFO_GAP := 12.0     # 제목과 설명 사이
 
 var _outlines: Array = []
 var _near: Array = []      # 지금 가까이 있는 안내판 번호들 (겹칠 때 마지막 것)
@@ -76,6 +80,8 @@ var _leaving := false
 
 func _ready() -> void:
 	AudioManager.play_bgm("lobby")
+	# 한 번 들어오면 본 것으로 저장 → 다음 판부터는 바로 게임 화면
+	Global.set_tutorial_seen(true)
 	# 씨앗·스탯을 게임 시작 때와 같게 (게임 화면이 시작할 때 다시 처음 상태로 돌림)
 	Global.reset_for_new_game()
 	# 수확물이 벽 위나 복도 밖으로 튀지 않게 덜 멀리 (350 → 200)
@@ -87,6 +93,7 @@ func _ready() -> void:
 	for i in stations.get_child_count():
 		var book: Area2D = stations.get_child(i).get_node("book")
 		book.get_node("book label").text = "%d. %s" % [i + 1, STEPS[i]["title"]]
+		UIFactory.fit_panel(book.get_node("book panel"), book.get_node("book label"))
 		book.area_entered.connect(_on_station.bind(i, true))
 		book.area_exited.connect(_on_station.bind(i, false))
 		var cs: CollisionShape2D = book.get_node("CollisionShape2D")
@@ -105,9 +112,15 @@ func _ready() -> void:
 	exit_cs.shape = exit_shape
 	exit_cs.global_position = Vector2(_right_tile() * TILE - 1.5 * TILE, FLOOR_MID_Y)
 	OutlineHighlight.attach(stairs.get_node("stairs")).set_on(true)
+	UIFactory.fit_panel(stairs.get_node("game start panel"), stairs.get_node("game start label"))
 	stairs.get_node("game start panel").modulate.a = 1.0
 	stairs.get_node("game start label").modulate.a = 1.0
 	_show_info(-1)
+	# 패드/키보드를 바꾸면 설명 글도 그 장치 기준으로 다시
+	Settings.input_device_changed.connect(func(_pad):
+		var i := _shown
+		_shown = -2
+		_show_info(i))
 	_setup_camera()
 	# 준비 화면 난이도 창이 캐릭터를 멈춰 둔 채로 넘어오므로 다시 움직이게
 	Global.time_start()
@@ -266,14 +279,36 @@ func _show_info(i: int) -> void:
 	_shown = i
 	var step: Dictionary = INTRO if i < 0 else STEPS[i]
 	info_title.text = step["title"] if i < 0 else "%d / %d  %s" % [i + 1, STEPS.size(), step["title"]]
-	info_body.text = step["text"]
-	UIFactory.fit_label(info_body, 20)
+	info_body.text = Settings.ctl(step["text"])
+	_layout_info()
 	info_done.modulate.a = 1.0 if _done.has(i) else 0.0
 	info_done.scale = Vector2.ONE
 	# 글이 바뀔 때 살짝 내려왔다 올라옴
 	info.position.y = -8.0
 	create_tween().tween_property(info, "position:y", 8.0, 0.2)\
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+## 설명 창 배치: 주황 부분 기준 사방 글자 크기 절반 여유 (UIFactory.text_pad). 설명은 늘 두 줄 높이로 잡아 창 크기가 안 바뀜
+func _layout_info() -> void:
+	var t_ls := info_title.label_settings
+	var b_ls := info_body.label_settings
+	var x := UIFactory.text_pad(t_ls.font_size)
+	var y := UIFactory.text_pad(t_ls.font_size) + t_ls.outline_size / 2.0
+	var th := t_ls.font.get_height(t_ls.font_size)
+	info_title.position = Vector2(x, y)
+	info_title.size = Vector2(INFO_W - 2 * x, th)
+	info_done.position = info_title.position
+	info_done.size = info_title.size
+	y += th + t_ls.outline_size / 2.0 + INFO_GAP
+	info_body.position = Vector2(x, y + b_ls.outline_size / 2.0)
+	info_body.size = Vector2(INFO_W - 2 * x, 400)   # 높이는 넉넉히: 너비가 넘칠 때만 글자를 줄임
+	UIFactory.fit_label(info_body, 20)
+	var lines := maxi(info_body.text.split("\n").size(), 2)
+	var bh := lines * b_ls.font.get_height(b_ls.font_size) + (lines - 1) * b_ls.line_spacing
+	info_body.size.y = bh
+	y += bh + b_ls.outline_size + UIFactory.text_pad(b_ls.font_size)
+	info_bg.size = Vector2(INFO_W, ceilf(y / 8.0) * 8.0) / 8.0
+	info.size = info_bg.size * 8.0
 
 ## 끝 계단: 밟으면 게임 시작 (안내를 안 읽고 와도 됨)
 func _on_stairs(area: Area2D) -> void:

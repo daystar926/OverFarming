@@ -98,6 +98,23 @@
 - [x] 34. 해·달: **먼 배경 하늘에서 돎** ✅ (`script/sun_moon.gd`)
 - [ ] 픽셀 밀도 못 맞춘 것: 월드 7.2배(카메라 0.9), 보상 화면 아이콘 3배, Tab 카드 보기 약 6배 — 보고서 참고 🙋
 
+## 1-5. 5차 작업 (2026-12-18, 사용자 작업 목록)
+
+- [x] 줄끝 LF 고정 (`.gitattributes`): 윈도우에서 받으면 CRLF 때문에 여러 줄 글 행간이 두 배로 보이던 문제
+- [x] 1. 준비 화면 도감: 가운데서 커지는 대신 위에서 내려옴 (`UIFactory.drop_in`/`drop_out`)
+- [x] 2. 튜토리얼은 한 번만 (`Global.tutorial_seen`, 저장됨). 설정 > 조작 > "튜토리얼 켜기" 한 번 누르는 버튼
+- [x] 3. 글 상자 여백: 주황 부분 기준 사방 글자 크기 절반 (`UIFactory.text_pad` / `fit_panel`). 준비 화면·복도 이름표, 시작 아이템 효과, 복도 설명 창, 보상 제목, 시너지 뽑기, 설정·난이도·스킬 트리 제목, 정보 창, 스킬 HUD
+  - [ ] 버튼(`button 45x13`) 글자 위아래 여백도 좁음 — 버튼을 키울지 글자를 줄일지 🙋
+- [x] 4. 준비 화면 시작 아이템 12개 모두 넘겨 보기. 잠긴 것은 캐릭터 어둡게 + "잠겨있음" 버튼 + 해금 조건 표시 (`Global.unlocked_start_items`, 저장됨)
+  - [ ] 3~12번 이름·효과·해금 조건은 `docs/design/ending_unlock_endless.md` 초안 그대로 — 효과·해금 판정은 아직 없음 🙋
+  - 스킨: `Global.start_item_list[n]` 의 `.tres` 만 바꾸면 바로 적용됨
+- [x] 5. 난이도 안내 "이전 난이도 클리어 시 다음 난이도 해금"
+- [x] 6. 조작 안내를 쓰는 장치 기준으로 (`Settings.using_pad`, `input_device_changed`, `Settings.ctl("{skill}")`). 복도 안내판, 스킬 설명·HUD·도움말, 설정 조작 탭
+- [x] 7. 버그: 양배추 회수 안 됨 — 회수 영역 충돌 층이 1이었고 꺼져 있었음 (`cabbage.tscn`)
+- [x] 8. 2배속: 엔진 배속 대신 `Global.game_speed` — 작물 성장, 이동(걷기 애니 포함), 수확물 퍼짐, 하루 시간만 2배. 이펙트는 그대로
+- [x] 9. 도감 아이템·시너지 아이콘 96px (작물 아이콘과 같은 크기), 효과 글 줄간격 +10
+- [x] 10. 버그: Tab 닫은 뒤에도 정보 창이 뜸 — 마우스가 실제로 위에 있거나 포커스가 화면 안일 때만 보이게
+
 ## 2. 버그 / 고쳐야 할 것
 
 - [ ] **B1. 15일차 이후 크래시.** `Global.clear_requirments`가 15까지만 있어 16일차에 `clear_requirments[16]` 에서 오류.
@@ -184,4 +201,5 @@
 | 잭의 콩나무 금화 | `Assets/images/UI icons/coin.png` | |
 | 허수아비 일꾼 | `Assets/images/item icons/ex tool 2.png` | 걷는 애니메이션 필요 |
 | 호박 마차 | 호박 수확물 그림이 굴러감 | 마차 그림 |
+| 시작 아이템 3~12번 캐릭터 | `resource/start item/normal.tres` (`Global.START_SKIN_PLACEHOLDER`) | 스킨 받으면 `start_item_list` 에서 교체 |
 

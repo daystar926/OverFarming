@@ -28,8 +28,10 @@ func _build() -> void:
 	if ids.is_empty():
 		return
 	# panel 5 는 작게 만들고 ×8 (여백 4)
-	var w := 520.0
-	var h := 26.0 + 58.0 * ids.size()
+	# 여백: 테두리 안쪽 주황 부분에서 글자 크기 절반 (UIFactory.text_pad), 줄 높이 48, 줄 사이 10
+	var pad := ceilf(UIFactory.text_pad(26) / 8.0) * 8.0
+	var w := 560.0
+	var h := pad * 2 + 48.0 * ids.size() + 10.0 * (ids.size() - 1)
 	_box = NinePatchRect.new()
 	_box.texture = PANEL
 	_box.patch_margin_left = 4
@@ -45,7 +47,7 @@ func _build() -> void:
 		var id: String = ids[i]
 		var row := Control.new()
 		row.scale = Vector2.ONE / 8.0  # 상자 안은 ×8 이라 되돌림
-		row.position = Vector2(12, 13 + 58 * i) / 8.0
+		row.position = Vector2(pad, pad + 58 * i) / 8.0
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_box.add_child(row)
 		var icon_tex: Texture2D = load(SkillList.get_data(id)["icon"])
@@ -55,8 +57,8 @@ func _build() -> void:
 		icon.scale = Vector2.ONE * (48.0 / icon_tex.get_width())
 		row.add_child(icon)
 		var l := UIFactory.label("", 26, UIFactory.COLOR_DARK, 0)
-		l.position = Vector2(60, 4)
-		l.size = Vector2(w - 90, 44)
+		l.position = Vector2(60, 0)
+		l.size = Vector2(w - pad * 2 - 60, 48)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(l)
 		_labels[id] = l
@@ -82,7 +84,7 @@ func _refresh() -> void:
 		elif day == Global.current_round:
 			state = "%s  내일 다시" % name_
 		else:
-			state = "[Shift / X]  %s" % name_
+			state = "[%s]  %s" % [Settings.key("skill"), name_]  # 패드/키보드에 맞춰
 		_labels[id].text = state
 
 func _unhandled_input(event: InputEvent) -> void:

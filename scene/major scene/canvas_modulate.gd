@@ -43,12 +43,12 @@ func _ready():
 
 func _process(delta: float) -> void:
 	if Engine.time_scale > 0:  # 일시정지 중에는 이 노드가 안 돌아서 플레이 시간도 안 늘어남
-		Global.play_time += delta / Engine.time_scale
+		Global.play_time += delta
 
 	if is_fast_forwarding:
 		_advance_time(delta * fast_forward_speed)
 	elif time_passable and Global.skill_freeze_left <= 0.0:  # 시간 멈춰!(스킬 트리) 동안은 시계만 멈춤
-		_advance_time(delta)
+		_advance_time(delta * Global.game_speed)  # 배속 버튼 (Global.game_speed)
 
 
 ## time을 amount만큼 진행시키되, 게임 내 1분 단위보다 크게 건너뛰지 않도록 잘게 나눠서 처리

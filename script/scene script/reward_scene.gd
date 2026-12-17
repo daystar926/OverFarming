@@ -44,6 +44,8 @@ var selectable = false
 
 var drawn_item_ids: Array = []
 func _ready() -> void:
+	# 제목 패널을 글에 맞춤 (주황 부분 기준 글자 크기 절반 여유)
+	UIFactory.fit_panel($"title ui/NinePatchRect", $"title ui/Label")
 	_setup_skills()
 	_setup_inven_tabs()
 	crystal_changed()

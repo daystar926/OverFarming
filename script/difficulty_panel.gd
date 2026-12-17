@@ -25,7 +25,7 @@ func _ready() -> void:
 		b.mouse_entered.connect(_select.bind(i))
 		rows.add_child(b)
 		buttons.append(b)
-	var hint := UIFactory.label("앞 난이도를 클리어하면 다음 난이도가 열려요", 28, UIFactory.COLOR_DARK)
+	var hint := UIFactory.label("이전 난이도 클리어 시 다음 난이도 해금", 28, UIFactory.COLOR_DARK)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(hint)
 	_select(mini(Global.difficulty, Global.unlocked_difficulty))

@@ -2,7 +2,8 @@ class_name ItemBox
 extends Control
 ## 아이템 상자 칸: 희귀도 색 상자(inven slot texture 1~5) + 아이콘, 둘 다 8배.
 ## 마우스를 올리거나(패드는 포커스) 하면 ItemTooltip 으로 정보를 띄운다.
-## 만들기: ItemBox.make(아이템, 시너지 레벨, 한 변 원본 픽셀 수, 아래에 이름 표시)
+## 만들기: ItemBox.make(아이템, 시너지 레벨, 한 변 원본 픽셀 수, 아래에 이름 표시, 아이콘 크기)
+## 아이콘 크기(icon_px): 0 = 원래 크기 × 8. 값을 주면 그 크기에 가장 가까운 정수 배율로 (도감: 작물 아이콘과 같은 96px)
 ## 임시 아이콘(낫 그림)을 같이 쓰는 아이템이 많아서, 목록에서는 이름을 아래에 붙여 구분한다
 
 const PX := 8
@@ -20,11 +21,13 @@ var item: ItemResource
 var level := 0
 var box_tx := BOX_TX
 var show_name := false
+var icon_px := 0
 var _icon: TextureRect
 var _icon_y := 0.0
 
-static func make(it: ItemResource, lv: int = 0, tx: int = BOX_TX, with_name: bool = false) -> ItemBox:
+static func make(it: ItemResource, lv: int = 0, tx: int = BOX_TX, with_name: bool = false, icon: int = 0) -> ItemBox:
 	var b := ItemBox.new()
+	b.icon_px = icon
 	b.item = it
 	b.level = lv
 	b.box_tx = tx
@@ -57,6 +60,12 @@ func _ready() -> void:
 	_icon.size = tex_size * PX
 	_icon_y = floorf((box_tx - tex_size.y) / 2.0) * PX
 	_icon.position = Vector2(floorf((box_tx - tex_size.x) / 2.0) * PX, _icon_y)
+	if icon_px > 0:
+		# 정수 배율만 써서 픽셀 크기가 고르게 (18픽셀 아이콘 → 5배 = 90px)
+		var k := maxf(1.0, roundf(icon_px / maxf(tex_size.x, tex_size.y)))
+		_icon.size = tex_size * k
+		_icon_y = floorf((side - _icon.size.y) / 2.0)
+		_icon.position = Vector2(floorf((side - _icon.size.x) / 2.0), _icon_y)
 	add_child(_icon)
 
 	if level > 0:

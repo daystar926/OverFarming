@@ -583,6 +583,7 @@ func create_spawn_tween(node: Node, duration_min: float, duration_max: float) ->
 	tween.set_ease(Tween.EASE_OUT)
 	tween.set_trans(Tween.TRANS_EXPO)
 	tween.tween_property(node, "position", target, randf_range(duration_min, duration_max))
+	tween.set_speed_scale(game_speed)  # 2배속이면 퍼지고 주울 수 있기까지도 2배 빠르게
 	
 	scale_tween.tween_property(node, "scale", Vector2(2, 2), 0.3)\
 		.set_ease(Tween.EASE_IN)\
@@ -670,6 +671,11 @@ signal time_start_signal
 var _pause_reasons: Dictionary = {}
 signal game_paused_changed(paused: bool)
 
+## 게임 배속 (1 또는 2). Engine.time_scale 은 늘 1 로 두고, 아래 네 가지에만 곱한다 (이펙트·연출은 원래 속도)
+##   작물 성장 (CropSkill.speed), 캐릭터 이동 (main_character.gd), 수확물 퍼지는 시간 (create_spawn_tween), 하루 시계 (canvas_modulate.gd)
+## 배속 버튼: ui_layer.gd engine_speed_setting()
+var game_speed: float = 1.0
+
 func set_game_paused(reason: String, on: bool) -> void:
 	if on:
 		_pause_reasons[reason] = true
@@ -684,6 +690,7 @@ func is_game_paused() -> bool:
 func clear_game_pause() -> void:
 	_pause_reasons.clear()
 	Engine.time_scale = 1.0
+	game_speed = 1.0
 	_apply_game_pause()
 
 func _apply_game_pause() -> void:
@@ -797,6 +804,12 @@ func _nice_price(v: float) -> int:
 const SAVE_PATH := "user://save.cfg"
 var difficulty: int = 0          # 이번 판 난이도 (DIFFICULTIES 번호)
 var unlocked_difficulty: int = 0 # 열린 난이도 중 가장 높은 번호
+var tutorial_seen: bool = false   # 튜토리얼 복도를 본 적 있음 → 다음부터는 바로 게임 화면 (설정 > 조작 > 튜토리얼 켜기 로 다시 봄)
+
+## 튜토리얼 복도를 볼지 정하고 저장 (복도에 들어가면 true, 설정의 "튜토리얼 켜기" 는 false)
+func set_tutorial_seen(on: bool) -> void:
+	tutorial_seen = on
+	save_progress()
 
 func get_max_round() -> int:
 	return DIFFICULTIES[difficulty]["rounds"]
@@ -825,6 +838,8 @@ func save_progress() -> void:
 	cfg.load(SAVE_PATH)
 	cfg.set_value("progress", "unlocked_difficulty", unlocked_difficulty)
 	cfg.set_value("progress", "crystal", crystal)
+	cfg.set_value("progress", "tutorial_seen", tutorial_seen)
+	cfg.set_value("progress", "unlocked_start_items", unlocked_start_items)
 	cfg.save(SAVE_PATH)
 
 func load_progress() -> void:
@@ -832,6 +847,8 @@ func load_progress() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		unlocked_difficulty = cfg.get_value("progress", "unlocked_difficulty", 0)
 		crystal = int(cfg.get_value("progress", "crystal", 0))
+		tutorial_seen = bool(cfg.get_value("progress", "tutorial_seen", false))
+		unlocked_start_items = cfg.get_value("progress", "unlocked_start_items", [])
 
 var round_clear = false
 
@@ -1696,6 +1713,9 @@ func reset_for_new_game() -> void:
 
 ## 시작 아이템 효과 (준비 화면에서 고른 것)
 func apply_start_item() -> void:
+	# 잠긴 캐릭터로는 시작하지 않음 (준비 화면에서 잠긴 것은 적용 버튼이 꺼져 있음)
+	if not is_start_item_unlocked(start_item):
+		start_item = 1
 	match start_item:
 		2: # 버섯가죽 가방 — 모든 모종 +1개
 			for c in ["rice", "wheat", "cabbage", "grape", "onion", "corn", "bean", "pumpkin", "tomato"]:
@@ -1737,21 +1757,80 @@ func skin_change_finish():
 	skin_change_finishignal.emit()
 
 
+## ---------- 시작 아이템 (캐릭터) ----------
+## 준비 화면 선반에서 고름. 3~12번은 기획 초안(docs/design/ending_unlock_endless.md 3절) 캐릭터로, 확정 전이라 잠금 + 글만 있음
+## 스킨: start_item_list 의 SpriteFrames 경로. 전용 스킨이 오면 여기 경로만 바꾸면 됨 (지금 3~12번은 기본 스킨 normal.tres 임시)
+const START_SKIN_PLACEHOLDER := "res://resource/start item/normal.tres"
 var start_item_list: Dictionary = {
 	1: "res://resource/start item/normal.tres",
 	2: "res://resource/start item/start item 1.tres",
+	3: START_SKIN_PLACEHOLDER,
+	4: START_SKIN_PLACEHOLDER,
+	5: START_SKIN_PLACEHOLDER,
+	6: START_SKIN_PLACEHOLDER,
+	7: START_SKIN_PLACEHOLDER,
+	8: START_SKIN_PLACEHOLDER,
+	9: START_SKIN_PLACEHOLDER,
+	10: START_SKIN_PLACEHOLDER,
+	11: START_SKIN_PLACEHOLDER,
+	12: START_SKIN_PLACEHOLDER,
 }
 
 var start_item_name: Dictionary = {
 	1: "아이템 없음",
 	2: "버섯가죽 가방",
+	3: "벼농사꾼",
+	4: "양배추 요정",
+	5: "포도 도둑",
+	6: "호박 대장",
+	7: "콩 박사",
+	8: "달리기 선수",
+	9: "도박꾼",
+	10: "무소유",
+	11: "베테랑 농부",
+	12: "오버파머",
 }
 
-## 준비 화면 가운데 아래 패널에 보이는 효과 글. 실제 효과는 apply_start_item()
+## 준비 화면 가운데 아래 패널에 보이는 효과 글. 실제 효과는 apply_start_item() (3~12번은 아직 효과 없음, 기획 확인 후)
 var start_item_effect: Dictionary = {
 	1: "효과 없음",
 	2: "모든 모종 +1",
+	3: "쌀 씨앗 +3, 쌀 가격 +20% / 양배추·포도 씨앗 0개",
+	4: "양배추 성장시간 -30% / 호박·쌀 씨앗 0개",
+	5: "포도 씨앗 +4 / 포도 가격 -20%",
+	6: "호박 씨앗 +1, 호박 가격 +50% / 다른 작물 성장시간 +15%",
+	7: "콩 추가 수확 +1, 콩 씨앗 +2 / 이동속도 -50",
+	8: "이동속도 +150, 드랍 거리 +100 / 모든 작물 가격 -10%",
+	9: "아이템 보상 희귀도 Lv +3 / 새로고침 0회",
+	10: "아이템 5개 이하인 동안 모든 가격 +60%",
+	11: "모든 작물 씨앗 +1 / 목표 금액 +20%",
+	12: "보상 선택지 +1 / 시작 씨앗 모두 1개",
 }
+
+## 해금 조건 글 (잠긴 것만). 여기 없는 번호는 처음부터 열림
+var start_item_unlock_text: Dictionary = {
+	3: "한 판에 쌀 60개 수확",
+	4: "한 판에 양배추 80개 수확",
+	5: "한 판에 포도 100개 수확",
+	6: "한 판에 호박 25개 수확",
+	7: "한 판에 콩 150개 수확",
+	8: "이동속도 700 이상 달성",
+	9: "유니크 아이템 1개 획득",
+	10: "아이템 5개 이하로 7일차 도달",
+	11: "15일차 클리어",
+	12: "무한 모드 25일차 도달",
+}
+## 해금된 시작 아이템 번호 (user://save.cfg). 해금 판정은 F5 확정 후 unlock_start_item() 으로
+var unlocked_start_items: Array = []
+
+func is_start_item_unlocked(id: int) -> bool:
+	return not start_item_unlock_text.has(id) or unlocked_start_items.has(id)
+
+func unlock_start_item(id: int) -> void:
+	if not unlocked_start_items.has(id):
+		unlocked_start_items.append(id)
+		save_progress()
+
 var start_item = 1
 signal start_item_change_signal
 func start_item_change():

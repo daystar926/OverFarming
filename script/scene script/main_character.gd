@@ -9,6 +9,7 @@ extends CharacterBody2D
 @onready var remove_collision: CollisionShape2D = $"remove plant/CollisionShape2D"
 
 var last_direction: String = "down"
+const LOCKED_TINT := Color(0.45, 0.45, 0.5)  # 잠긴 시작 아이템(캐릭터) 미리보기 색
 
 func _ready() -> void:
 	Global.stat_refresh()
@@ -136,7 +137,10 @@ func _physics_process(delta: float) -> void:
 			# 바라보는 방향 (상하좌우 중 하나, 두 손 농사용)
 			facing = Vector2(signf(input_vector.x), 0) if absf(input_vector.x) >= absf(input_vector.y) else Vector2(0, signf(input_vector.y))
 		# 이동 느낌·발 효과 (script/move_feel.gd). 기본: 부드럽게 + 먼지·발자국
-		velocity = MoveFeel.velocity(self, input_vector * speed * _skill_speed_mult(delta, input_vector), speed, delta)
+		# 배속 버튼 2배면 이동도 2배 (Global.game_speed). 걷는 애니메이션도 같이 빨라짐
+		var spd: float = speed * Global.game_speed
+		velocity = MoveFeel.velocity(self, input_vector * spd * _skill_speed_mult(delta, input_vector), spd, delta)
+		animated_sprite.speed_scale = Global.game_speed
 		move_and_slide()
 		MoveFeel.after_move(self, delta)
 
@@ -185,3 +189,5 @@ func skin_change():
 	var path = Global.start_item_list[Global.start_item]
 	animated_sprite.sprite_frames = load(path)
 	animated_sprite.play("idle")
+	# 잠긴 캐릭터를 구경할 때는 살짝 어둡게 (self_modulate: 다른 연출의 modulate 와 안 겹치게)
+	animated_sprite.self_modulate = Color.WHITE if Global.is_start_item_unlocked(Global.start_item) else LOCKED_TINT
