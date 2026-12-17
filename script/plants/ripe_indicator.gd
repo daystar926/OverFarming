@@ -2,7 +2,7 @@ class_name RipeIndicator
 extends Node
 ## 다 자란(수확할 수 있는) 작물 표시. field.gd 가 작물을 심을 때 붙인다
 ## 수확 가능 = 작물의 수확 판정이 켜짐 (CropSkill.is_ripe). 다시 열리는 작물은 열매가 다시 익을 때마다 또 켜짐
-## 방식은 MODE 하나로 고른다 (새 그림·새 소리 없이 기존 것만 씀)
+## 방식은 mode 하나로 고른다 (새 그림·새 소리 없이 기존 것만 씀). 설정 > 화면 > "수확 가능 표시"가 바꿈
 
 enum Mode {
 	NONE,        ## 표시 없음
@@ -26,6 +26,7 @@ static var _last_sound_ms := 0
 var plant: Node2D
 var sprite: CanvasItem
 var _ripe := false
+var _mode := -1
 var _tween: Tween
 
 func _ready() -> void:
@@ -37,6 +38,10 @@ func _process(_delta: float) -> void:
 	if r != _ripe:
 		_ripe = r
 		_on_ripe_changed(r)
+	elif _mode != mode and (mode == Mode.BLINK_LOOP or mode == Mode.BRIGHT or _mode == Mode.BLINK_LOOP or _mode == Mode.BRIGHT):
+		# 설정에서 방식을 바꾸면 계속 보이는 표시(깜빡·밝게)는 바로 바꿔 줌
+		_on_ripe_changed(_ripe)
+	_mode = mode
 
 func _on_ripe_changed(r: bool) -> void:
 	if _tween:

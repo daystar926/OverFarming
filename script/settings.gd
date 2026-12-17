@@ -21,6 +21,9 @@ const CATEGORIES: Array = [
 		"items": [
 			{"key": "window_mode", "label": "화면 모드", "type": "choice", "options": ["창 모드", "전체 화면"], "default": 0},
 			{"key": "vsync", "label": "수직 동기화", "type": "choice", "options": ["끔", "켬"], "default": 1},
+			# 다 자란(수확 가능) 작물 표시 방식. 순서 = RipeIndicator.Mode (끔, 소리, 풀잎, 다 자라면 깜빡, 계속 깜빡, 밝게)
+			{"key": "ripe_mark", "label": "수확 가능 표시", "type": "choice",
+				"options": ["끔", "소리", "풀잎 튀기", "한 번 깜빡", "계속 깜빡", "살짝 밝게"], "default": 5},
 		],
 	},
 	{
@@ -30,13 +33,15 @@ const CATEGORIES: Array = [
 				"이동: W A S D",
 				"수확·상호작용: 좌클릭   심기: 우클릭",
 				"회수: Q   작물 선택: 숫자 키 / 휠",
-				"인벤토리: Tab   배속: < >",
+				"인벤토리: Tab   배속: < > / 화면 오른쪽 위 버튼",
+				"특성 기술: Shift",
 			]},
 			{"key": "", "label": "게임패드", "type": "info", "lines": [
 				"이동: 왼쪽 스틱",
 				"수확·상호작용: L2   심기: R2",
 				"회수: Y   작물 선택: L1 / R1",
 				"인벤토리: Back   일시정지: Start",
+				"특성 기술: X   인벤토리 탭 넘기기: L1 / R1",
 			]},
 		],
 	},
@@ -99,3 +104,5 @@ func apply(key: String) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
 		"vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if v == 1 else DisplayServer.VSYNC_DISABLED)
+		"ripe_mark":
+			RipeIndicator.mode = int(v)

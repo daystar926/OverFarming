@@ -81,7 +81,12 @@ func _make_row(item: Dictionary) -> Control:
 	row.add_child(right)
 
 	var key: String = item["key"]
-	var refresh := func(): value_label.text = _value_text(item, Settings.get_value(key))
+	# 고를 글이 길면(예: "한 번 깜빡") 칸을 넓히지 않고 글자를 줄임
+	value_label.clip_text = true
+	value_label.size = value_label.custom_minimum_size + Vector2(0, 64)
+	var refresh := func():
+		value_label.text = _value_text(item, Settings.get_value(key))
+		UIFactory.fit_label(value_label, 24)
 	left.pressed.connect(func():
 		Settings.set_value(key, _step(item, Settings.get_value(key), -1))
 		refresh.call())

@@ -76,8 +76,14 @@ func _on_continue_button_pressed() -> void:
 	Global.set_game_paused("menu", false)
 	is_qaused = false
 
+## 설정 창 (게임 화면 일시정지 메뉴와 같은 것)
+var settings_panel: Control = null
 func _on_option_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
+	if settings_panel:
+		return
+	settings_panel = preload("res://scene/settings_panel.tscn").instantiate()
+	settings_panel.closed.connect(func(): settings_panel = null)
+	add_child(settings_panel)
 
 
 func _on_quit_button_pressed() -> void:
