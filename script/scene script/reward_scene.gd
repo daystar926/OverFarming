@@ -45,7 +45,7 @@ var selectable = false
 var drawn_item_ids: Array = []
 func _ready() -> void:
 	_setup_skills()
-	inven_refresh()
+	_setup_inven_tabs()
 	crystal_changed()
 	spawn_tween()
 
@@ -164,6 +164,7 @@ func buy_envelope(i: int) -> void:
 	ids.shuffle()
 	var p = preload("res://scene/synergy_pick_panel.tscn").instantiate()
 	p.options = ids.slice(0, ENVELOPE_CHOICES[i])
+	p.finished.connect(inven_refresh)  # 새 시너지를 보유 목록에 바로 반영
 	add_child(p)
 
 func spawn_tween():
@@ -361,24 +362,49 @@ func _on_debug_button_1_pressed() -> void:
 	selectable = false
 	item_slot_setting()
 
+## 오른쪽 아래 보유 목록: 0 = 보유 아이템, 1 = 보유 시너지 (위쪽 탭 두 개)
+## 칸에 마우스를 올리면 정보 창 (ItemTooltip)
+var inven_mode := 0
+@onready var inven_tab_button: TextureButton = $"inventory ui/inven button"
+@onready var synergy_tab_button: TextureButton = $"inventory ui/current synergy button"
+
+func _setup_inven_tabs() -> void:
+	inven_tab_button.pressed.connect(_on_inven_tab.bind(0))
+	synergy_tab_button.pressed.connect(_on_inven_tab.bind(1))
+	_set_inven_mode(0)
+
+func _on_inven_tab(m: int) -> void:
+	AudioManager.play_sfx("button")
+	_set_inven_mode(m)
+
+func _set_inven_mode(m: int) -> void:
+	inven_mode = m
+	# 둘 중 하나만 눌린 모양
+	inven_tab_button.set_pressed_no_signal(m == 0)
+	synergy_tab_button.set_pressed_no_signal(m == 1)
+	inven_refresh()
+
 func inven_refresh():
+	ItemTooltip.hide_all()
 	for child in grid_container.get_children():
+		grid_container.remove_child(child)
 		child.queue_free()
 
-	for item in Global.item_inventory:
-		var slot = preload("res://scene/inventory_slot.tscn").instantiate()
-		grid_container.add_child(slot)
-		slot.set_item(item)
+	if inven_mode == 0:
+		for item in Global.item_inventory:
+			var slot = preload("res://scene/inventory_slot.tscn").instantiate()
+			grid_container.add_child(slot)
+			slot.set_item(item)
+	else:
+		for id in Global.synergy_levels:
+			var it := Synergy.make_item(id)
+			it.item_option = Synergy.DATA[id]["desc"]
+			var slot = preload("res://scene/inventory_slot.tscn").instantiate()
+			grid_container.add_child(slot)
+			slot.set_item(it, int(Global.synergy_levels[id]))
 
 func grid_refresh():
-	for child in grid_container.get_children():
-		child.queue_free()
-
-	for item in Global.item_inventory:
-		var slot = preload("res://scene/inventory_slot.tscn").instantiate()
-		grid_container.add_child(slot)
-		slot.set_item(item)
-		
+	inven_refresh()
 	exit_tween()
 	
 func _unhandled_key_input(event: InputEvent) -> void:
