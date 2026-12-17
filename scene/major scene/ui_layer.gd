@@ -31,6 +31,10 @@ func _ready() -> void:
 	Global.gold_changed.connect(gold_changed)
 	gold_changed()
 	time_modulate.time_tick.connect(set_daytime)
+	# 먼 배경 하늘의 해·달 (script/sun_moon.gd)
+	var sky := get_node_or_null("../Parallax2D") as Parallax2D
+	if sky:
+		SunMoon.attach(sky, time_modulate)
 	time_modulate.night_time.connect(round_check)
 	Global.ui_hide_signal.connect(ui_hide)
 	Global.ui_show_signal.connect(ui_show)
