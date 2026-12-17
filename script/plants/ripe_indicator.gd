@@ -2,7 +2,8 @@ class_name RipeIndicator
 extends Node
 ## 다 자란(수확할 수 있는) 작물 표시. field.gd 가 작물을 심을 때 붙인다
 ## 수확 가능 = 작물의 수확 판정이 켜짐 (CropSkill.is_ripe). 다시 열리는 작물은 열매가 다시 익을 때마다 또 켜짐
-## 방식은 mode 하나로 고른다 (새 그림·새 소리 없이 기존 것만 씀). 설정 > 화면 > "수확 가능 표시"가 바꿈
+## 방식은 mode 하나 (새 그림·새 소리 없이 기존 것만 씀). 풀잎 튀기로 고정 (2026-12-17 사용자 결정, 설정에서 못 바꿈)
+## 다른 방식은 비교용으로 코드만 남겨 둠
 
 enum Mode {
 	NONE,        ## 표시 없음
@@ -12,7 +13,7 @@ enum Mode {
 	BLINK_LOOP,  ## 8-4 다 자란 동안 주기적으로 깜빡
 	BRIGHT,      ## 8-5 다 자란 동안 살짝 밝게
 }
-static var mode: int = Mode.BRIGHT
+static var mode: int = Mode.LEAVES
 
 const BRIGHT_TINT := Color(1.3, 1.3, 1.3)    # 8-5 밝기
 const BLINK_TINT := Color(2.2, 2.2, 2.2)     # 8-3, 8-4 깜빡일 때 밝기

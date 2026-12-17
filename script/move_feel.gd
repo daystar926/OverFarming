@@ -1,7 +1,7 @@
 class_name MoveFeel
 extends RefCounted
 ## 이동 느낌 + 발 효과 (먼지·발자국). 고르기 전 비교용: scene/test/move_compare.tscn
-## 게임 기본값은 NOW + 효과 없음 = 원래 이동 그대로. 하나 고르면 여기 기본값만 바꾸면 됨
+## 게임 기본값: 부드럽게 + 먼지·발자국 (2026-12-17 사용자 결정). 바꾸려면 DEFAULT_* 만 바꾸면 됨
 ## main_character.gd 의 _physics_process 에서 velocity() 와 after_move() 를 부름
 
 enum Feel {NOW, SMOOTH, SLIDE, BRAKE}
@@ -9,8 +9,10 @@ enum Fx {NONE, DUST, STEPS, BOTH}
 const FEEL_NAMES := ["지금 (바로 가고 바로 섬)", "부드럽게 (점점 빨라지고 점점 느려짐)", "미끄러짐 (멈출 때 조금 밀림)", "브레이크 (멈추거나 꺾을 때 끽)"]
 const FX_NAMES := ["끔", "먼지", "발자국", "먼지 + 발자국"]
 
-static var feel: int = Feel.NOW
-static var fx: int = Fx.NONE
+const DEFAULT_FEEL := Feel.SMOOTH
+const DEFAULT_FX := Fx.BOTH
+static var feel: int = DEFAULT_FEEL
+static var fx: int = DEFAULT_FX
 
 const STEP_LEN := 64.0                       # 발 한 걸음 거리 (px)
 const DUST_COLOR := Color(0.98, 0.97, 0.92)  # 먼지: 거의 흰색 (풀밭·나무 바닥 둘 다 보이게)

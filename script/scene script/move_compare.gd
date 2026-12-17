@@ -1,7 +1,7 @@
 extends Node2D
 ## 이동 느낌 비교 (기획 확인용 장면, 게임 흐름에는 안 들어감. 에디터에서 이 장면을 열고 F6)
 ## 1~4: 이동 느낌 / F: 먼지·발자국 (패드: L1·R1 / X)
-## 고른 걸 게임에 쓰려면 script/move_feel.gd 의 feel / fx 기본값을 바꾸면 됨
+## 게임 기본값은 script/move_feel.gd 의 DEFAULT_FEEL / DEFAULT_FX
 
 @onready var player: Node2D = $"playerble map/Main Character"
 @onready var tilemap: TileMapLayer = $tilemap/TileMapLayer
@@ -35,9 +35,9 @@ func _right_tile() -> int:
 	return 15
 
 func _exit_tree() -> void:
-	# 게임에 남지 않게 원래대로
-	MoveFeel.feel = MoveFeel.Feel.NOW
-	MoveFeel.fx = MoveFeel.Fx.NONE
+	# 여기서 바꾼 게 게임에 남지 않게 기본값으로
+	MoveFeel.feel = MoveFeel.DEFAULT_FEEL
+	MoveFeel.fx = MoveFeel.DEFAULT_FX
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:

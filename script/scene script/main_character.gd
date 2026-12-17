@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		if input_vector != Vector2.ZERO:
 			# 바라보는 방향 (상하좌우 중 하나, 두 손 농사용)
 			facing = Vector2(signf(input_vector.x), 0) if absf(input_vector.x) >= absf(input_vector.y) else Vector2(0, signf(input_vector.y))
-		# 이동 느낌·발 효과 (script/move_feel.gd). 기본값은 원래 그대로 (바로 가고 바로 섬, 효과 없음)
+		# 이동 느낌·발 효과 (script/move_feel.gd). 기본: 부드럽게 + 먼지·발자국
 		velocity = MoveFeel.velocity(self, input_vector * speed * _skill_speed_mult(delta, input_vector), speed, delta)
 		move_and_slide()
 		MoveFeel.after_move(self, delta)

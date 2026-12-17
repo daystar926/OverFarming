@@ -21,9 +21,6 @@ const CATEGORIES: Array = [
 		"items": [
 			{"key": "window_mode", "label": "화면 모드", "type": "choice", "options": ["창 모드", "전체 화면"], "default": 0},
 			{"key": "vsync", "label": "수직 동기화", "type": "choice", "options": ["끔", "켬"], "default": 1},
-			# 다 자란(수확 가능) 작물 표시 방식. 순서 = RipeIndicator.Mode (끔, 소리, 풀잎, 다 자라면 깜빡, 계속 깜빡, 밝게)
-			{"key": "ripe_mark", "label": "수확 가능 표시", "type": "choice",
-				"options": ["끔", "소리", "풀잎 튀기", "한 번 깜빡", "계속 깜빡", "살짝 밝게"], "default": 5},
 		],
 	},
 	{
@@ -104,5 +101,3 @@ func apply(key: String) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
 		"vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if v == 1 else DisplayServer.VSYNC_DISABLED)
-		"ripe_mark":
-			RipeIndicator.mode = int(v)
