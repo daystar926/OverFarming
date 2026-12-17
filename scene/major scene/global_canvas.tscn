@@ -414,7 +414,7 @@ animation = &"open"
 [node name="cursor" type="AnimatedSprite2D" parent="." unique_id=1595695591]
 process_mode = 3
 texture_filter = 1
-scale = Vector2(3.5, 3.5)
+scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_utxwm")
 animation = &"idle"
 centered = false

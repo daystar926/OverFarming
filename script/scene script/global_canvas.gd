@@ -51,7 +51,7 @@ func white_transition(path):
 	animated_sprite_2d.play("open")
 	AudioManager.play_sfx("transition", 0.2)
 	await animated_sprite_2d.animation_finished
-	
+	Global.clear_game_pause()  # 멈춘 채로 다음 장면이 시작되지 않게
 	get_tree().change_scene_to_file(path)
 	await get_tree().tree_changed
 	AudioManager.play_sfx("transition", 0.2)
@@ -135,15 +135,12 @@ func _on_released() -> void:
 func _punch() -> void:
 	_kill_tween()
 
+	# 픽셀이 안 깨지게 정수 배율로만 바꿈 (4 → 3 → 4). 3.5 같은 배율은 픽셀 폭이 들쭉날쭉해짐
+	sprite.scale = _base_scale - Vector2.ONE
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
-
-	_tween.tween_property(sprite, "scale", Vector2(3, 3), 0.1)\
-		.set_ease(Tween.EASE_OUT)\
-		.set_trans(Tween.TRANS_QUART)
-	_tween.tween_property(sprite, "scale", Vector2(3.5, 3.5), 0.1)\
-		.set_ease(Tween.EASE_OUT)\
-		.set_trans(Tween.TRANS_QUART)
+	_tween.tween_interval(0.1)
+	_tween.tween_callback(func(): sprite.scale = _base_scale)
 
 func _kill_tween() -> void:
 	if _tween != null and _tween.is_valid():

@@ -50,11 +50,18 @@ func _on_field_area_entered(area: Area2D, field: Control) -> void:
 	_spawn_plant(grid_pos, crop_id)
 	print(grid_pos)
 
+## y 정렬 기준점: 작물 그림의 밑동(땅에 닿는 줄). 캐릭터 발보다 밑동이 아래면 작물이 앞에 그려짐
+## 노드는 이만큼 내리고 자식(그림·판정)은 그만큼 올려서 보이는 위치는 그대로
+const SORT_OFFSET := 32.0
+
 ## 칸에 작물 하나 심기 (모종 계산은 부르는 쪽에서)
 func _spawn_plant(grid_pos: Vector2i, crop_id: int) -> Node:
 	var pixel_pos := Vector2(grid_pos.x * 128 + 64, grid_pos.y * 128 + 64 + 5)
 	var plant = plants_list[crop_id].instantiate()
-	plant.position = pixel_pos
+	plant.position = pixel_pos + Vector2(0, SORT_OFFSET)
+	for c in plant.get_children():
+		if c is Node2D:
+			c.position.y -= SORT_OFFSET
 	plant.set("crop_id", crop_id)
 	plant.set("grid_pos", grid_pos)
 	# 아침 이슬(스킬 트리): 아침에 심은 작물은 +25%

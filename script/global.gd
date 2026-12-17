@@ -558,7 +558,7 @@ func spend_gold(amount: int) -> void:
 	gold_changed.emit()
 
 func tween_ddiyong(node):
-	var tween = create_tween()
+	var tween = node.create_tween()  # 노드 기준 (일시정지 중 UI 버튼도 움직이게)
 	tween.tween_property(node, "scale", Vector2(1.2, 0.8), 0.07)
 	tween.tween_property(node, "scale", Vector2(1, 1), 0.07)
 
@@ -657,6 +657,35 @@ func clear_occupied(grid_pos: Vector2i) -> void:
 
 signal time_stop_signal
 signal time_start_signal
+
+## ================= 일시정지 =================
+## 엔진 배속(Engine.time_scale)을 0으로 만들지 않고 씬 트리를 멈춘다 (get_tree().paused).
+## 멈추는 것: 월드(캐릭터·작물·시계·수확물). 안 멈추는 것: process_mode = ALWAYS 인 노드 (UI layer, GlobalCanvas, AudioManager, 창들)
+## 이유별로 켜고 끈다. 하나라도 켜져 있으면 멈춤 ("speed" 배속 버튼, "menu" 일시정지 메뉴, "detail" Tab 창)
+var _pause_reasons: Dictionary = {}
+signal game_paused_changed(paused: bool)
+
+func set_game_paused(reason: String, on: bool) -> void:
+	if on:
+		_pause_reasons[reason] = true
+	else:
+		_pause_reasons.erase(reason)
+	_apply_game_pause()
+
+func is_game_paused() -> bool:
+	return get_tree().paused
+
+## 장면을 바꿀 때 등: 모든 멈춤을 풀고 배속도 1배로
+func clear_game_pause() -> void:
+	_pause_reasons.clear()
+	Engine.time_scale = 1.0
+	_apply_game_pause()
+
+func _apply_game_pause() -> void:
+	var p := not _pause_reasons.is_empty()
+	if get_tree().paused != p:
+		get_tree().paused = p
+		game_paused_changed.emit(p)
 
 func time_stop():
 	time_stop_signal.emit()

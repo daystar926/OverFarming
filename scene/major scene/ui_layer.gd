@@ -25,6 +25,8 @@ var time_controlable = true
 # Called when the node enters the scene tree for the first time.
 
 func _ready() -> void:
+	# 월드가 멈춰도(Global.set_game_paused) UI 는 계속 돌아야 함
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Global.reset_for_new_game()
 	Global.gold_changed.connect(gold_changed)
 	gold_changed()
@@ -50,8 +52,6 @@ func disable_button_focus(node: Node) -> void:
 		disable_button_focus(child)
 
 func round_check():
-	
-	
 	current_time_scale = 1
 	engine_speed_setting()
 	AudioManager.play_sfx("day over")
@@ -144,13 +144,14 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if time_controlable:
+		# 배속 키: > 는 멈춤 → 1배 → 2배, < 는 거꾸로. 일시정지 메뉴·Tab 창이 열려 있으면 안 바뀜
 		if Input.is_action_just_pressed("speed_up"):
-			if current_time_scale >= 3:
+			if is_qaused or is_detail_opened or current_time_scale >= MAX_TIME_SCALE:
 				return
 			current_time_scale += 1
 			engine_speed_setting()
 		elif Input.is_action_just_pressed("speed_down"):
-			if current_time_scale <= 0:
+			if is_qaused or is_detail_opened or current_time_scale <= 0:
 				return
 			current_time_scale -= 1
 			engine_speed_setting()
@@ -166,26 +167,22 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
+## 배속: 0 = 멈춤, 1 = 1배, 2 = 2배 (최대 2배). 버튼 하나로 1배 → 2배 → 멈춤 → 1배 순서로 바뀜
+## 멈춤은 Engine.time_scale 을 0으로 만들지 않고 Global.set_game_paused("speed") 로 월드만 멈춘다
+const MAX_TIME_SCALE := 2
+const SPEED_ICONS := {
+	0: preload("res://Assets/images/UI/icon pause.png"),
+	1: preload("res://Assets/images/UI/icon time scale 1.png"),
+	2: preload("res://Assets/images/UI/icon time scale 2.png"),
+}
 func engine_speed_setting(): # 시간 배속 감속 잠금은 클리어씬 소환함수, next_day_start() 함수에서 처리
-	
-	Engine.time_scale = current_time_scale
-	match current_time_scale:
-		0:
-			speed_button.texture_normal = preload("res://Assets/images/UI/icon pause.png")
-			speed_button.texture_pressed = preload("res://Assets/images/UI/icon pause.png")
-			speed_button.texture_hover = preload("res://Assets/images/UI/icon pause.png")
-		1:
-			speed_button.texture_normal = preload("res://Assets/images/UI/icon time scale 1.png")
-			speed_button.texture_pressed = preload("res://Assets/images/UI/icon time scale 1.png")
-			speed_button.texture_hover = preload("res://Assets/images/UI/icon time scale 1.png")
-		2:
-			speed_button.texture_normal = preload("res://Assets/images/UI/icon time scale 2.png")
-			speed_button.texture_pressed = preload("res://Assets/images/UI/icon time scale 2.png")
-			speed_button.texture_hover = preload("res://Assets/images/UI/icon time scale 2.png")
-		3:
-			speed_button.texture_normal = preload("res://Assets/images/UI/icon time scale 3.png")
-			speed_button.texture_pressed = preload("res://Assets/images/UI/icon time scale 3.png")
-			speed_button.texture_hover = preload("res://Assets/images/UI/icon time scale 3.png")
+	current_time_scale = clampi(current_time_scale, 0, MAX_TIME_SCALE)
+	Engine.time_scale = maxf(current_time_scale, 1)
+	Global.set_game_paused("speed", current_time_scale == 0)
+	var icon: Texture2D = SPEED_ICONS[current_time_scale]
+	speed_button.texture_normal = icon
+	speed_button.texture_pressed = icon
+	speed_button.texture_hover = icon
 
 
 func _on_button_2_pressed() -> void:
@@ -249,10 +246,12 @@ func pause_panel_hide():
 		
 
 func _on_speed_button_pressed() -> void:
-	if current_time_scale >= 3:
-		current_time_scale = 0
-	else:
-		current_time_scale += 1
+	# 1배 → 2배 → 멈춤 → 1배
+	match current_time_scale:
+		1: current_time_scale = 2
+		2: current_time_scale = 0
+		_: current_time_scale = 1
+	Global.tween_ddiyong(speed_button)
 	engine_speed_setting()
 
 
@@ -271,9 +270,7 @@ func _on_back_button_pressed() -> void:
 	$"pause con/NinePatchRect/retry button/Label".text = "재시도"
 	pause_panel_show()
 	disable_button_focus(self)
-	ex_time_scale = current_time_scale
-	current_time_scale = 0
-	engine_speed_setting()
+	Global.set_game_paused("menu", true)
 
 
 func _on_continue_button_pressed() -> void:
@@ -287,8 +284,7 @@ func _on_continue_button_pressed() -> void:
 	skill_button.disabled = true
 	pause_panel_hide()
 	disable_button_focus(self)
-	current_time_scale = ex_time_scale
-	engine_speed_setting()
+	Global.set_game_paused("menu", false)
 	is_qaused = false
 	retry_count = false
 
@@ -313,7 +309,7 @@ func _on_skill_button_pressed() -> void:
 
 func _on_quit_button_pressed() -> void:
 	current_time_scale = 1
-	engine_speed_setting()
+	Global.clear_game_pause()
 	GlobalCanvas.white_transition("res://scene/major scene/game_prepare_scene.tscn")
 
 
@@ -321,7 +317,7 @@ var retry_count = false
 func _on_retry_button_pressed() -> void:
 	if retry_count:
 		current_time_scale = 1
-		engine_speed_setting()
+		Global.clear_game_pause()
 		Global.reset_for_new_game()
 		GlobalCanvas.white_transition("res://scene/major scene/main_game.tscn")
 	else:
@@ -357,9 +353,7 @@ func detail_panel_open():
 		.set_ease(Tween.EASE_OUT)\
 		.set_trans(Tween.TRANS_QUART)
 	tween.parallel().tween_callback(func():button_enable()).set_delay(0.3)
-	ex_time_scale = current_time_scale
-	current_time_scale = 0
-	engine_speed_setting()
+	Global.set_game_paused("detail", true)
 
 
 func _on_detail_panel_close_button_pressed() -> void:
@@ -370,8 +364,7 @@ func _on_detail_panel_close_button_pressed() -> void:
 	tween.tween_property(detail, "position", Vector2(0,-1200), 0.5)\
 		.set_ease(Tween.EASE_IN)\
 		.set_trans(Tween.TRANS_QUART)
-	current_time_scale = ex_time_scale
-	engine_speed_setting()
+	Global.set_game_paused("detail", false)
 
 func button_enable():
 	for buttons in detail_buttons:

@@ -63,6 +63,9 @@ func _build() -> void:
 	_refresh()
 
 func _process(delta: float) -> void:
+	if Global.is_game_paused():  # UI 라서 멈춤 중에도 돌지만, 기술 시간은 멈춤
+		_refresh()
+		return
 	Global.skill_rain_left = maxf(Global.skill_rain_left - delta, 0.0)
 	Global.skill_freeze_left = maxf(Global.skill_freeze_left - delta, 0.0)
 	Global.skill_rice_boost_left = maxf(Global.skill_rice_boost_left - delta, 0.0)
@@ -88,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 액티브 기술 쓰기 (둘 다 찍었으면 한 번에 둘 다). 하루 1번
 func use_skill() -> void:
-	if not _time_running or Engine.time_scale == 0.0:
+	if not _time_running or Global.is_game_paused():
 		return
 	var used := false
 	if Global.has_skill("g5a") and Global.skill_rain_day != Global.current_round:

@@ -42,7 +42,7 @@ func _ready():
 
 
 func _process(delta: float) -> void:
-	if Engine.time_scale > 0:
+	if Engine.time_scale > 0:  # 일시정지 중에는 이 노드가 안 돌아서 플레이 시간도 안 늘어남
 		Global.play_time += delta / Engine.time_scale
 
 	if is_fast_forwarding:

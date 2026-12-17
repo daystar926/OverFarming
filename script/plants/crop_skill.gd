@@ -174,7 +174,7 @@ static func float_text(plant: Node, text: String, color: Color) -> void:
 	var l := UIFactory.label(text, 34, color, 10)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(320, 50)
-	l.position = plant.position + Vector2(-160, -150)
+	l.position = plant.position + Vector2(-160, -150 - 32)  # 32 = field.gd SORT_OFFSET (y 정렬 기준점을 밑동으로 내린 만큼)
 	l.z_as_relative = false
 	l.z_index = 50
 	parent.add_child(l)

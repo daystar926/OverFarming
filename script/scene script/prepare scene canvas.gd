@@ -8,7 +8,8 @@ extends CanvasLayer
 var is_qaused = false
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	# 일시정지 중에도 ESC·버튼이 먹도록 (캐릭터는 멈춤)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -60,6 +61,7 @@ func _on_back_button_pressed() -> void:
 	is_qaused = true
 	pause_panel_show()
 	disable_button_focus(self)
+	Global.set_game_paused("menu", true)
 
 
 func _on_continue_button_pressed() -> void:
@@ -71,6 +73,7 @@ func _on_continue_button_pressed() -> void:
 	quit_button.disabled = true
 	pause_panel_hide()
 	disable_button_focus(self)
+	Global.set_game_paused("menu", false)
 	is_qaused = false
 
 func _on_option_button_pressed() -> void:
