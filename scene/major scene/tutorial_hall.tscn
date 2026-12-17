@@ -1,0 +1,1044 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://script/scene script/tutorial_hall.gd" id="1_age1k"]
+[ext_resource type="Texture2D" path="res://Assets/images/tile map/HOMEsheet.png" id="2_mw7tg"]
+[ext_resource type="Texture2D" path="res://Assets/images/tile map/table.png" id="3_0kdew"]
+[ext_resource type="Texture2D" path="res://Assets/images/tile map/book-Sheet.png" id="4_ah4cp"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI/panel 1.png" id="5_6j1n6"]
+[ext_resource type="LabelSettings" path="res://Assets/fonts/font file/object title.tres" id="6_neo3c"]
+[ext_resource type="Texture2D" path="res://Assets/images/tile map/stairs.png" id="7_qsond"]
+[ext_resource type="PackedScene" path="res://scene/major scene/main_character.tscn" id="8_q02m8"]
+[ext_resource type="Script" path="res://script/scene script/prepare scene canvas.gd" id="10_7e33c"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI/panel 5.png" id="11_agvrm"]
+[ext_resource type="FontFile" path="res://Assets/fonts/Galmuri/Galmuri11-Bold.ttf" id="12_na181"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI/button 45x13 normal.png" id="13_3ryqh"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI/button 45x13 pressed.png" id="14_s1g1o"]
+[ext_resource type="Texture2D" path="res://Assets/images/UI/button 45x13 hover.png" id="15_ydshk"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8y0k0"]
+texture = ExtResource("2_mw7tg")
+1:1/0 = 0
+3:1/0 = 0
+5:1/0 = 0
+5:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+10:1/0 = 0
+13:1/0 = 0
+9:2/0 = 0
+10:2/0 = 0
+12:2/0 = 0
+13:2/0 = 0
+1:3/0 = 0
+3:3/0 = 0
+9:3/0 = 0
+10:3/0 = 0
+11:3/0 = 0
+12:3/0 = 0
+13:3/0 = 0
+9:4/0 = 0
+11:4/0 = 0
+12:4/0 = 0
+13:4/0 = 0
+1:5/0 = 0
+1:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:5/0 = 0
+3:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+10:5/0 = 0
+11:5/0 = 0
+10:6/0 = 0
+11:6/0 = 0
+1:7/0 = 0
+1:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:7/0 = 0
+3:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+5:7/0 = 0
+5:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+10:7/0 = 0
+11:7/0 = 0
+12:7/0 = 0
+13:7/0 = 0
+10:8/0 = 0
+11:8/0 = 0
+12:8/0 = 0
+13:8/0 = 0
+1:9/0 = 0
+3:9/0 = 0
+12:9/0 = 0
+13:9/0 = 0
+1:11/0 = 0
+1:11/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:11/0 = 0
+3:11/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+5:11/0 = 0
+5:11/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:13/0 = 0
+1:13/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:13/0 = 0
+3:13/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+5:13/0 = 0
+5:13/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:15/0 = 0
+1:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:15/0 = 0
+3:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+5:15/0 = 0
+5:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+7:15/0 = 0
+4:16/0 = 0
+6:16/0 = 0
+7:16/0 = 0
+1:17/0 = 0
+2:17/0 = 0
+3:17/0 = 0
+4:17/0 = 0
+5:17/0 = 0
+6:17/0 = 0
+7:17/0 = 0
+1:18/0 = 0
+3:18/0 = 0
+4:18/0 = 0
+6:18/0 = 0
+7:18/0 = 0
+8:18/0 = 0
+9:18/0 = 0
+10:18/0 = 0
+11:18/0 = 0
+13:18/0 = 0
+14:18/0 = 0
+2:19/0 = 0
+8:19/0 = 0
+9:19/0 = 0
+10:19/0 = 0
+11:19/0 = 0
+13:19/0 = 0
+14:19/0 = 0
+1:20/0 = 0
+2:20/0 = 0
+3:20/0 = 0
+4:20/0 = 0
+5:20/0 = 0
+8:20/0 = 0
+9:20/0 = 0
+10:20/0 = 0
+11:20/0 = 0
+13:20/0 = 0
+14:20/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_wkeoe"]
+physics_layer_0/collision_layer = 2
+physics_layer_0/collision_mask = 2
+sources/0 = SubResource("TileSetAtlasSource_8y0k0")
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_huuin"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_0kdew")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_utxwm"]
+size = Vector2(310, 143)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_523ed"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51yum"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fsikr"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4h2o5"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmmsi"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gef26"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3pmjq"]
+atlas = ExtResource("4_ah4cp")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_utxwm"]
+animations = [{
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_523ed")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_51yum")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_fsikr")
+}],
+"loop": 0,
+"name": &"close",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4h2o5")
+}],
+"loop": 0,
+"name": &"normal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_dmmsi")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_gef26")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_3pmjq")
+}],
+"loop": 0,
+"name": &"open",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3pmjq"]
+size = Vector2(246, 344)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gef26"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_qsond")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dmmsi"]
+size = Vector2(378, 448)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_huuin"]
+size = Vector2(295, 354)
+
+[sub_resource type="LabelSettings" id="LabelSettings_gsh5o"]
+font = ExtResource("12_na181")
+font_size = 60
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 25
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_way4d"]
+font = ExtResource("12_na181")
+font_size = 50
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 20
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_xeofk"]
+font = ExtResource("12_na181")
+font_size = 36
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 14
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ttice"]
+font = ExtResource("12_na181")
+font_size = 48
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 18
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_d7jdf"]
+font = ExtResource("12_na181")
+font_size = 34
+font_color = Color(0.9764706, 0.98039216, 0.9411765, 1)
+outline_size = 13
+outline_color = Color(0.13725491, 0.12941177, 0.23921569, 1)
+
+[node name="tutorial hall" type="Node2D" unique_id=539471276]
+script = ExtResource("1_age1k")
+
+[node name="tilemap" type="Node2D" parent="." unique_id=412047089]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="tilemap" unique_id=1587473962]
+scale = Vector2(8, 8)
+tile_map_data = PackedByteArray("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AAAtAP3/AAADAA0AAAAuAP3/AAADAA0AAAAvAP3/AAADAA0AAAAwAP3/AAADAA0AAAAxAP3/AAADAA0AAAAyAP3/AAADAA0AAAAzAP3/AAADAA0AAAD6//7/AAADAA0AAAD7//7/AAADAA0AAAD8//7/AAADAA0AAAD9//7/AAADAA0AAAD+//7/AAADAA0AAAD///7/AAADAA0AAAAAAP7/AAADAA0AAAABAP7/AAADAA0AAAACAP7/AAADAA0AAAADAP7/AAADAA0AAAAEAP7/AAADAA0AAAAFAP7/AAADAA0AAAAGAP7/AAADAA0AAAAHAP7/AAADAA0AAAAIAP7/AAADAA0AAAAJAP7/AAADAA0AAAAKAP7/AAADAA0AAAALAP7/AAADAA0AAAAMAP7/AAADAA0AAAANAP7/AAADAA0AAAAOAP7/AAADAA0AAAAPAP7/AAADAA0AAAAQAP7/AAADAA0AAAARAP7/AAADAA0AAAASAP7/AAADAA0AAAATAP7/AAADAA0AAAAUAP7/AAADAA0AAAAVAP7/AAADAA0AAAAWAP7/AAADAA0AAAAXAP7/AAADAA0AAAAYAP7/AAADAA0AAAAZAP7/AAADAA0AAAAaAP7/AAADAA0AAAAbAP7/AAADAA0AAAAcAP7/AAADAA0AAAAdAP7/AAADAA0AAAAeAP7/AAADAA0AAAAfAP7/AAADAA0AAAAgAP7/AAADAA0AAAAhAP7/AAADAA0AAAAiAP7/AAADAA0AAAAjAP7/AAADAA0AAAAkAP7/AAADAA0AAAAlAP7/AAADAA0AAAAmAP7/AAADAA0AAAAnAP7/AAADAA0AAAAoAP7/AAADAA0AAAApAP7/AAADAA0AAAAqAP7/AAADAA0AAAArAP7/AAADAA0AAAAsAP7/AAADAA0AAAAtAP7/AAADAA0AAAAuAP7/AAADAA0AAAAvAP7/AAADAA0AAAAwAP7/AAADAA0AAAAxAP7/AAADAA0AAAAyAP7/AAADAA0AAAAzAP7/AAADAA0AAAD6////AAADAA0AAAD7////AAADAA0AAAD8////AAADAA0AAAD9////AAADAA0AAAD+////AAADAA0AAAD/////AAADAA0AAAAAAP//AAADAA0AAAABAP//AAADAA0AAAACAP//AAADAA0AAAADAP//AAADAA0AAAAEAP//AAADAA0AAAAFAP//AAADAA0AAAAGAP//AAADAA0AAAAHAP//AAADAA0AAAAIAP//AAADAA0AAAAJAP//AAADAA0AAAAKAP//AAADAA0AAAALAP//AAADAA0AAAAMAP//AAADAA0AAAANAP//AAADAA0AAAAOAP//AAADAA0AAAAPAP//AAADAA0AAAAQAP//AAADAA0AAAARAP//AAADAA0AAAASAP//AAADAA0AAAATAP//AAADAA0AAAAUAP//AAADAA0AAAAVAP//AAADAA0AAAAWAP//AAADAA0AAAAXAP//AAADAA0AAAAYAP//AAADAA0AAAAZAP//AAADAA0AAAAaAP//AAADAA0AAAAbAP//AAADAA0AAAAcAP//AAADAA0AAAAdAP//AAADAA0AAAAeAP//AAADAA0AAAAfAP//AAADAA0AAAAgAP//AAADAA0AAAAhAP//AAADAA0AAAAiAP//AAADAA0AAAAjAP//AAADAA0AAAAkAP//AAADAA0AAAAlAP//AAADAA0AAAAmAP//AAADAA0AAAAnAP//AAADAA0AAAAoAP//AAADAA0AAAApAP//AAADAA0AAAAqAP//AAADAA0AAAArAP//AAADAA0AAAAsAP//AAADAA0AAAAtAP//AAADAA0AAAAuAP//AAADAA0AAAAvAP//AAADAA0AAAAwAP//AAADAA0AAAAxAP//AAADAA0AAAAyAP//AAADAA0AAAAzAP//AAADAA0AAAD6/wAAAAADAA0AAAD7/wAAAAADAA0AAAD8/wAAAAADAA0AAAD9/wAAAAADAA0AAAD+/wAAAAADAA0AAAD//wAAAAADAA0AAAAAAAAAAAABAAsAAAABAAAAAAADAAsAAAACAAAAAAADAAsAAAADAAAAAAADAAsAAAAEAAAAAAADAAsAAAAFAAAAAAADAAsAAAAGAAAAAAADAAsAAAAHAAAAAAADAAsAAAAIAAAAAAADAAsAAAAJAAAAAAADAAsAAAAKAAAAAAADAAsAAAALAAAAAAADAAsAAAAMAAAAAAADAAsAAAANAAAAAAADAAsAAAAOAAAAAAADAAsAAAAPAAAAAAADAAsAAAAQAAAAAAADAAsAAAARAAAAAAADAAsAAAASAAAAAAADAAsAAAATAAAAAAADAAsAAAAUAAAAAAADAAsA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")
+tile_set = SubResource("TileSet_wkeoe")
+
+[node name="playerble map" type="Node2D" parent="." unique_id=1163598420]
+y_sort_enabled = true
+
+[node name="stations" type="Node2D" parent="playerble map" unique_id=638579107]
+y_sort_enabled = true
+
+[node name="station 1" type="Node2D" parent="playerble map/stations" unique_id=102635799]
+y_sort_enabled = true
+position = Vector2(760, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 1" unique_id=1408448725 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 1/table" unique_id=1953497445 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 1/table" unique_id=460602626 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 1" unique_id=1173135416 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 1/book" unique_id=372028821 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 1/book" unique_id=1189179641 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 1/book" unique_id=601542044]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 1/book" unique_id=682983592]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 2" type="Node2D" parent="playerble map/stations" unique_id=2144307346]
+y_sort_enabled = true
+position = Vector2(1528, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 2" unique_id=1688005740 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 2/table" unique_id=1598162658 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 2/table" unique_id=464236069 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 2" unique_id=1130017955 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 2/book" unique_id=482257582 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 2/book" unique_id=1337937759 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 2/book" unique_id=650569155]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 2/book" unique_id=639830752]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 3" type="Node2D" parent="playerble map/stations" unique_id=1556104791]
+y_sort_enabled = true
+position = Vector2(2296, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 3" unique_id=161046365 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 3/table" unique_id=1364154885 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 3/table" unique_id=841661885 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 3" unique_id=1116302022 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 3/book" unique_id=1944201195 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 3/book" unique_id=443761759 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 3/book" unique_id=133682358]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 3/book" unique_id=555678633]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 4" type="Node2D" parent="playerble map/stations" unique_id=1578087636]
+y_sort_enabled = true
+position = Vector2(3064, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 4" unique_id=1338984170 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 4/table" unique_id=1785559899 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 4/table" unique_id=1325159082 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 4" unique_id=1814173494 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 4/book" unique_id=1314045674 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 4/book" unique_id=1547161313 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 4/book" unique_id=176241699]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 4/book" unique_id=1755776815]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 5" type="Node2D" parent="playerble map/stations" unique_id=882866070]
+y_sort_enabled = true
+position = Vector2(3832, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 5" unique_id=1455043249 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 5/table" unique_id=876096121 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 5/table" unique_id=1696254729 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 5" unique_id=1908415354 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 5/book" unique_id=1796652788 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 5/book" unique_id=1108790560 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 5/book" unique_id=403386489]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 5/book" unique_id=249708269]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 6" type="Node2D" parent="playerble map/stations" unique_id=1852704095]
+y_sort_enabled = true
+position = Vector2(4600, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 6" unique_id=212087722 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 6/table" unique_id=1574974708 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 6/table" unique_id=1758956205 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 6" unique_id=1931358290 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 6/book" unique_id=542306066 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 6/book" unique_id=1212967556 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 6/book" unique_id=1724510537]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 6/book" unique_id=1578790820]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="station 7" type="Node2D" parent="playerble map/stations" unique_id=1908627324]
+y_sort_enabled = true
+position = Vector2(5368, 300)
+
+[node name="table" type="StaticBody2D" parent="playerble map/stations/station 7" unique_id=2043151225 groups=["object"]]
+physics_interpolation_mode = 1
+collision_layer = 2
+collision_mask = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="playerble map/stations/station 7/table" unique_id=517198427 groups=["object"]]
+position = Vector2(0, 76)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_huuin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 7/table" unique_id=287275978 groups=["object"]]
+position = Vector2(4, 65.5)
+shape = SubResource("RectangleShape2D_utxwm")
+
+[node name="book" type="Area2D" parent="playerble map/stations/station 7" unique_id=1315489253 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(16, 28)
+collision_layer = 256
+collision_mask = 256
+
+[node name="book sprite" type="AnimatedSprite2D" parent="playerble map/stations/station 7/book" unique_id=1475414189 groups=["object"]]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_utxwm")
+animation = &"normal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stations/station 7/book" unique_id=1541585084 groups=["object"]]
+position = Vector2(57, 59)
+shape = SubResource("RectangleShape2D_3pmjq")
+
+[node name="book panel" type="NinePatchRect" parent="playerble map/stations/station 7/book" unique_id=1196189468]
+modulate = Color(1, 1, 1, 0)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="book label" type="Label" parent="playerble map/stations/station 7/book" unique_id=1160005200]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -212.0
+offset_right = 105.0
+offset_bottom = -161.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "도감"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="stairs" type="Area2D" parent="playerble map" unique_id=1644438327 groups=["object"]]
+physics_interpolation_mode = 1
+position = Vector2(5616, 260)
+collision_layer = 256
+collision_mask = 256
+
+[node name="stairs" type="AnimatedSprite2D" parent="playerble map/stairs" unique_id=606340123 groups=["object"]]
+position = Vector2(0, 52)
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_gef26")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stairs" unique_id=1437977484 groups=["object"]]
+position = Vector2(-3, 43)
+shape = SubResource("RectangleShape2D_dmmsi")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="playerble map/stairs" unique_id=508198657]
+position = Vector2(0, 206)
+collision_layer = 2
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="playerble map/stairs/StaticBody2D" unique_id=1995717094]
+position = Vector2(3.5, -156)
+shape = SubResource("RectangleShape2D_huuin")
+
+[node name="game start panel" type="NinePatchRect" parent="playerble map/stairs" unique_id=690940055]
+modulate = Color(1, 1, 1, 0)
+offset_left = -179.0
+offset_top = -276.0
+offset_right = -135.0
+offset_bottom = -262.0
+scale = Vector2(8, 8)
+texture = ExtResource("5_6j1n6")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+metadata/_edit_use_anchors_ = true
+
+[node name="game start label" type="Label" parent="playerble map/stairs" unique_id=1529446435]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -141.0
+offset_top = -241.99998
+offset_right = 143.0
+offset_bottom = -190.99998
+grow_horizontal = 2
+grow_vertical = 2
+text = "농장으로"
+label_settings = ExtResource("6_neo3c")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Main Character" parent="playerble map" unique_id=1477450777 instance=ExtResource("8_q02m8")]
+position = Vector2(320, 711)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1626826003]
+script = ExtResource("10_7e33c")
+
+[node name="pause con" type="Control" parent="CanvasLayer" unique_id=1998401259]
+process_mode = 3
+z_index = 5
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1080.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
+[node name="qause color mat" type="ColorRect" parent="CanvasLayer/pause con" unique_id=1315911392]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1115.0
+offset_bottom = 283.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="NinePatchRect" type="Control" parent="CanvasLayer/pause con" unique_id=33271981]
+z_index = 5
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -236.0
+offset_top = -328.0
+offset_right = 236.0
+offset_bottom = 328.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(312, 328)
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CanvasLayer/pause con/NinePatchRect" unique_id=866427305]
+z_index = 5
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -29.5
+offset_top = -41.0
+offset_right = 29.5
+offset_bottom = 41.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(8, 8)
+pivot_offset = Vector2(29.5, 41.041016)
+texture = ExtResource("11_agvrm")
+region_rect = Rect2(0, 0, 32, 32)
+patch_margin_left = 4
+patch_margin_top = 4
+patch_margin_right = 4
+patch_margin_bottom = 4
+
+[node name="Label" type="Label" parent="CanvasLayer/pause con/NinePatchRect" unique_id=1371890517]
+z_index = 5
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -105.0
+offset_top = 105.0
+offset_right = 105.0
+offset_bottom = 165.0
+grow_horizontal = 2
+text = "일시정지"
+label_settings = SubResource("LabelSettings_gsh5o")
+
+[node name="continue button" type="TextureButton" parent="CanvasLayer/pause con/NinePatchRect" unique_id=917016082]
+z_index = 5
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -96.0
+offset_right = 180.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180.5, 52.5)
+texture_normal = ExtResource("13_3ryqh")
+texture_pressed = ExtResource("14_s1g1o")
+texture_hover = ExtResource("15_ydshk")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="CanvasLayer/pause con/NinePatchRect/continue button" unique_id=70002985]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180, 52)
+text = "이어하기"
+label_settings = SubResource("LabelSettings_way4d")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="option button" type="TextureButton" parent="CanvasLayer/pause con/NinePatchRect" unique_id=641726050]
+z_index = 5
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = 27.0
+offset_right = 180.0
+offset_bottom = 131.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180.5, 52.5)
+texture_normal = ExtResource("13_3ryqh")
+texture_pressed = ExtResource("14_s1g1o")
+texture_hover = ExtResource("15_ydshk")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="CanvasLayer/pause con/NinePatchRect/option button" unique_id=1328242172]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180, 52)
+text = "설정"
+label_settings = SubResource("LabelSettings_way4d")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="quit button" type="TextureButton" parent="CanvasLayer/pause con/NinePatchRect" unique_id=398265452]
+z_index = 5
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = 150.0
+offset_right = 180.0
+offset_bottom = 254.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180.5, 52.5)
+texture_normal = ExtResource("13_3ryqh")
+texture_pressed = ExtResource("14_s1g1o")
+texture_hover = ExtResource("15_ydshk")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="CanvasLayer/pause con/NinePatchRect/quit button" unique_id=2126392802]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(180, 52)
+text = "나가기"
+label_settings = SubResource("LabelSettings_way4d")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="hint" type="Label" parent="CanvasLayer" unique_id=287003941]
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 1440.0
+offset_bottom = 84.0
+text = "튜토리얼 복도  ·  안내가 필요 없으면 오른쪽 끝 계단으로  →"
+label_settings = SubResource("LabelSettings_xeofk")
+vertical_alignment = 1
+
+[node name="info" type="Control" parent="CanvasLayer" unique_id=1038994076]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 360.0
+offset_top = 864.0
+offset_right = 1560.0
+offset_bottom = 1064.0
+mouse_filter = 2
+
+[node name="bg" type="NinePatchRect" parent="CanvasLayer/info" unique_id=1083924301]
+layout_mode = 0
+offset_right = 150.0
+offset_bottom = 25.0
+scale = Vector2(8, 8)
+texture = ExtResource("11_agvrm")
+patch_margin_left = 4
+patch_margin_top = 4
+patch_margin_right = 4
+patch_margin_bottom = 4
+
+[node name="title" type="Label" parent="CanvasLayer/info" unique_id=150718734]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = 1160.0
+offset_bottom = 80.0
+text = "1 / 7  이동"
+label_settings = SubResource("LabelSettings_ttice")
+vertical_alignment = 1
+
+[node name="body" type="Label" parent="CanvasLayer/info" unique_id=1509582807]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 84.0
+offset_right = 1160.0
+offset_bottom = 184.0
+text = "설명"
+label_settings = SubResource("LabelSettings_d7jdf")
+
+[connection signal="mouse_entered" from="CanvasLayer/pause con/NinePatchRect/continue button" to="CanvasLayer/pause con/NinePatchRect/continue button" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/pause con/NinePatchRect/continue button" to="CanvasLayer/pause con/NinePatchRect/continue button" method="_on_mouse_exited"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/continue button" to="CanvasLayer" method="_on_continue_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/continue button" to="CanvasLayer/pause con/NinePatchRect/continue button" method="_on_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/pause con/NinePatchRect/option button" to="CanvasLayer/pause con/NinePatchRect/option button" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/pause con/NinePatchRect/option button" to="CanvasLayer/pause con/NinePatchRect/option button" method="_on_mouse_exited"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/option button" to="CanvasLayer" method="_on_option_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/option button" to="CanvasLayer/pause con/NinePatchRect/option button" method="_on_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/pause con/NinePatchRect/quit button" to="CanvasLayer/pause con/NinePatchRect/quit button" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/pause con/NinePatchRect/quit button" to="CanvasLayer/pause con/NinePatchRect/quit button" method="_on_mouse_exited"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/quit button" to="CanvasLayer" method="_on_quit_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/pause con/NinePatchRect/quit button" to="CanvasLayer/pause con/NinePatchRect/quit button" method="_on_pressed"]

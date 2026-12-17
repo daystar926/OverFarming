@@ -64,7 +64,8 @@ func open_difficulty_panel() -> void:
 		Global.time_start())
 	difficulty_panel.chosen.connect(func(i: int):
 		Global.difficulty = i
-		GlobalCanvas.white_transition("res://scene/major scene/main_game.tscn"))
+		# 게임 화면 전에 튜토리얼 복도 (필요 없으면 복도 끝 계단으로 바로)
+		GlobalCanvas.white_transition("res://scene/major scene/tutorial_hall.tscn"))
 	$CanvasLayer.add_child(difficulty_panel)
 
 func skin_change_mod():
