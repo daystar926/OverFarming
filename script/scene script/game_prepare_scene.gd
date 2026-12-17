@@ -32,18 +32,27 @@ func _ready() -> void:
 
 # 키보드 Space 와 게임패드 A 모두 받도록 _unhandled_input 사용
 func _unhandled_input(event: InputEvent) -> void:
-	if difficulty_panel:
+	if difficulty_panel or guidebook_popup:
 		return
 	if event.is_action_pressed("SPACEBAR"):
 		match ui_selected:
 			0:
 				return
 			1:
-				GlobalCanvas.dev_alert_1()
+				open_guidebook()
 			2:
 				skin_change_mod()
 			3:
 				open_difficulty_panel()
+
+## 책: 도감만 창으로 (Tab 창 "도감" 탭과 같은 내용)
+var guidebook_popup: Control = null
+func open_guidebook() -> void:
+	Global.time_stop()  # 창이 떠 있는 동안 캐릭터 멈춤
+	guidebook_popup = GuidebookPanel.open_popup($CanvasLayer)
+	guidebook_popup.closed.connect(func():
+		guidebook_popup = null
+		Global.time_start())
 
 ## 계단: 난이도를 고르고 게임 시작
 var difficulty_panel: Control = null

@@ -55,7 +55,7 @@ func _on_area_entered(area: Area2D) -> void:
 	
 	var tween = Global.create_collect_tween($AnimatedSprite2D)
 	tween.tween_callback(func():
-		Global.add_gold(price)
+		Global.add_gold(price, "grape")
 	)
 	tween.tween_interval(1)
 	tween.tween_callback(func(): queue_free())

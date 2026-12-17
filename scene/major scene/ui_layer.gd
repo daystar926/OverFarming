@@ -39,6 +39,11 @@ func _ready() -> void:
 	coin_anim.play("default")
 	# 스킬 트리 액티브 기술 표시 (단비, 시간 멈춰!)
 	add_child(preload("res://script/skill_hud.gd").new())
+	# Tab 창 탭 (아이템/시너지/특성/스탯/도감)
+	detail_tabs = preload("res://script/detail_tabs.gd").new()
+	detail_tabs.name = "detail tabs"
+	add_child(detail_tabs)
+	detail_tabs.setup(self)
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -344,9 +349,10 @@ func _on_retry_button_pressed() -> void:
 
 ######################### 인벤 패널 ##########################
 
+var detail_tabs: Node
 func detail_panel_open():
-	inven_refresh()
 	is_detail_opened = true
+	detail_tabs.refresh()
 	var tween = create_tween()
 	tween.set_ignore_time_scale(true)
 	tween.tween_property(detail, "position", Vector2(0,0), 0.5)\
@@ -358,6 +364,7 @@ func detail_panel_open():
 
 func _on_detail_panel_close_button_pressed() -> void:
 	is_detail_opened = false
+	ItemTooltip.hide_all()
 	button_disable()
 	var tween = create_tween()
 	tween.set_ignore_time_scale(true)
@@ -393,21 +400,14 @@ func inven_refresh() -> void:
 	await get_tree().process_frame
 
 
+## 탭 바꾸기는 detail_tabs.gd 가 맡음 (아이템 0 / 시너지 1 / 특성 2 / 스탯 3 / 도감 4)
 func _on_inventory_button_pressed() -> void:
-	inven_con.visible = true
-	stat_con.visible = false
-	guidebook_con.visible = false
+	detail_tabs.select(0)
 
 
 func _on_stat_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
-	inven_con.visible = false
-	stat_con.visible = true
-	guidebook_con.visible = false
+	detail_tabs.select(3)
 
 
 func _on_guidebook_button_pressed() -> void:
-	GlobalCanvas.dev_alert_1()
-	inven_con.visible = false
-	stat_con.visible = false
-	guidebook_con.visible = true
+	detail_tabs.select(4)

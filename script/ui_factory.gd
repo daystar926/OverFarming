@@ -105,3 +105,29 @@ static func fit_label(l: Label, min_size: int = 10) -> void:
 			break
 		font_size -= 1
 	ls.font_size = font_size
+
+## 띄어쓰기 기준 줄바꿈. 기본 자동 줄바꿈은 한글을 글자 사이에서도 끊어서("다\n시") 직접 나눈다.
+## 한 단어가 너무 길면 그 단어만 글자 단위로 끊음. 원래 있던 줄바꿈은 그대로 둔다
+static func wrap_words(text: String, font_size: int, width: float, outline: int = 0) -> String:
+	var out: PackedStringArray = []
+	for para in text.split("\n"):
+		var line := ""
+		for word in para.split(" ", false):
+			var trial := word if line == "" else line + " " + word
+			if _text_w(trial, font_size, outline) <= width:
+				line = trial
+				continue
+			if line != "":
+				out.append(line)
+			line = ""
+			# 단어 하나가 줄보다 길면 글자 단위로
+			for ch in word:
+				if line != "" and _text_w(line + ch, font_size, outline) > width:
+					out.append(line)
+					line = ""
+				line += ch
+		out.append(line)
+	return "\n".join(out)
+
+static func _text_w(s: String, font_size: int, outline: int) -> float:
+	return FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + outline

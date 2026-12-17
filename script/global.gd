@@ -547,9 +547,14 @@ var bonus_gold = 0
 var bonus_gold_percent = 0
 
 signal gold_changed
-func add_gold(amount):
-	current_gold += int(round(amount * clamp(1+ (bonus_gold_percent * 0.01), 1, 100000000000) + bonus_gold))
-	total_gold += int(round(amount * clamp(1+ (bonus_gold_percent * 0.01), 1, 100000000000) + bonus_gold))
+## 작물별로 번 골드 (Tab 창 스탯 "총 획득 골드"). 키: "rice" 등
+var crop_gold: Dictionary = {}
+func add_gold(amount, crop: String = ""):
+	var gained := int(round(amount * clamp(1+ (bonus_gold_percent * 0.01), 1, 100000000000) + bonus_gold))
+	current_gold += gained
+	total_gold += gained
+	if crop != "":
+		crop_gold[crop] = int(crop_gold.get(crop, 0)) + gained
 	emit_signal("gold_changed")
 
 ## 골드 차감 (라운드 목표 금액 납부 등). 표시 UI 갱신을 위해 반드시 이 함수를 쓸 것
@@ -1638,6 +1643,7 @@ func reset_for_new_game() -> void:
 	play_time = 0
 	total_plants = 0
 	total_gold = 0
+	crop_gold.clear()
 	current_gold = 0
 	current_ticket = 0
 	reward_level = 0
