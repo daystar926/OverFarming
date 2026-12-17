@@ -50,19 +50,22 @@ func first_anim_tween():
 		)
 	
 
+const LOGO_DROP_TRANS := Tween.TRANS_BOUNCE
+const LOGO_DROP_TIME := 1.2
 func first_logo_anim():
 	var tween = create_tween()
 	tween.tween_interval(1)
-	tween.tween_property(logo_cloud, "position", Vector2(467, 100), 1)\
+	# 로고 조각이 내려와서 바닥에 튕기듯 멈춤 (TRANS_BOUNCE). 예전: TRANS_CUBIC
+	tween.tween_property(logo_cloud, "position", Vector2(467, 100), LOGO_DROP_TIME)\
 		.set_ease(Tween.EASE_OUT)\
-		.set_trans(Tween.TRANS_CUBIC)
-	tween.parallel().tween_property(logo_farming, "position", Vector2(467, 100), 1)\
+		.set_trans(LOGO_DROP_TRANS)
+	tween.parallel().tween_property(logo_farming, "position", Vector2(467, 100), LOGO_DROP_TIME)\
 		.set_ease(Tween.EASE_OUT)\
-		.set_trans(Tween.TRANS_CUBIC)\
+		.set_trans(LOGO_DROP_TRANS)\
 		.set_delay(0.2)
-	tween.parallel().tween_property(logo_over, "position", Vector2(467, 100), 1)\
+	tween.parallel().tween_property(logo_over, "position", Vector2(467, 100), LOGO_DROP_TIME)\
 		.set_ease(Tween.EASE_OUT)\
-		.set_trans(Tween.TRANS_CUBIC)\
+		.set_trans(LOGO_DROP_TRANS)\
 		.set_delay(0.4)
 	tween.parallel().tween_property(logo_items, "scale", Vector2(4, 4), 1)\
 		.set_ease(Tween.EASE_OUT)\

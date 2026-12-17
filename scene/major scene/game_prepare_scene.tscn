@@ -404,11 +404,11 @@ shape = SubResource("RectangleShape2D_3pmjq")
 
 [node name="book panel" type="NinePatchRect" parent="playerble map/book" unique_id=29600819]
 modulate = Color(1, 1, 1, 0)
-offset_left = -159.0
-offset_top = -245.0
-offset_right = -109.0
-offset_bottom = -226.0
-scale = Vector2(6, 6)
+offset_left = -161.0
+offset_top = -244.0
+offset_right = -123.0
+offset_bottom = -230.0
+scale = Vector2(8, 8)
 texture = ExtResource("5_3pmjq")
 region_rect = Rect2(0, 0, 32, 32)
 patch_margin_left = 6
@@ -480,11 +480,11 @@ shape = SubResource("RectangleShape2D_gef26")
 
 [node name="shelf panel" type="NinePatchRect" parent="playerble map/shelf" unique_id=2019698791]
 modulate = Color(1, 1, 1, 0)
-offset_left = -178.00006
-offset_top = -440.0
-offset_right = -119.833374
-offset_bottom = -421.0
-scale = Vector2(6, 6)
+offset_left = -180.0
+offset_top = -439.0
+offset_right = -136.0
+offset_bottom = -425.0
+scale = Vector2(8, 8)
 texture = ExtResource("5_3pmjq")
 region_rect = Rect2(0, 0, 32, 32)
 patch_margin_left = 6
@@ -545,11 +545,11 @@ shape = SubResource("RectangleShape2D_huuin")
 
 [node name="game start panel" type="NinePatchRect" parent="playerble map/stairs" unique_id=1782829102]
 modulate = Color(1, 1, 1, 0)
-offset_left = -178.0
-offset_top = -277.0
-offset_right = -119.83331
-offset_bottom = -258.0
-scale = Vector2(6, 6)
+offset_left = -179.0
+offset_top = -276.0
+offset_right = -135.0
+offset_bottom = -262.0
+scale = Vector2(8, 8)
 texture = ExtResource("5_3pmjq")
 region_rect = Rect2(0, 0, 32, 32)
 patch_margin_left = 6

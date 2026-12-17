@@ -18,8 +18,17 @@ extends Control
 
 var ui_selected = 0 # 0은 아무것도 아님, 1은 도감, 2는 기본 아이템, 3은 게임 시작
 
+## 가까이 가면 켜지는 상호작용 테두리 (script/outline_highlight.gd)
+var book_outline: OutlineHighlight
+var shelf_outline: OutlineHighlight
+var stairs_outline: OutlineHighlight
+
 func _ready() -> void:
 	AudioManager.play_bgm("lobby")
+	book_outline = OutlineHighlight.attach(book_sprite)
+	shelf_outline = OutlineHighlight.attach(shelf_sprite)
+	stairs_outline = OutlineHighlight.attach($"playerble map/stairs/stairs")
+	_setup_arrows()
 
 # 키보드 Space 와 게임패드 A 모두 받도록 _unhandled_input 사용
 func _unhandled_input(event: InputEvent) -> void:
@@ -131,7 +140,6 @@ func ddiyong_tween(node):
 	tween.tween_property(node, "scale", current_scale, 0.05)
 
 func _on_book_area_entered(area: Area2D) -> void:
-	print(area)
 	if not area.is_in_group("player"):
 		return
 	ddiyong_tween(book_sprite)
@@ -139,6 +147,7 @@ func _on_book_area_entered(area: Area2D) -> void:
 	
 	title_show_tween(book_label)
 	title_show_tween(book_panel)
+	book_outline.set_on(true)
 	ui_selected = 1
 	
 func _on_book_area_exited(area: Area2D) -> void:
@@ -148,6 +157,7 @@ func _on_book_area_exited(area: Area2D) -> void:
 	ddiyong_tween(book_sprite)
 	title_hide_tween(book_label)
 	title_hide_tween(book_panel)
+	book_outline.set_on(false)
 	ui_selected = 0
 
 func _on_shelf_area_entered(area: Area2D) -> void:
@@ -157,6 +167,7 @@ func _on_shelf_area_entered(area: Area2D) -> void:
 	ddiyong_tween(shelf_sprite)
 	title_show_tween(shelf_label)
 	title_show_tween(shelf_panel)
+	shelf_outline.set_on(true)
 	ui_selected = 2
 
 func _on_shelf_area_exited(area: Area2D) -> void:
@@ -166,16 +177,19 @@ func _on_shelf_area_exited(area: Area2D) -> void:
 	ddiyong_tween(shelf_sprite)
 	title_hide_tween(shelf_label)
 	title_hide_tween(shelf_panel)
+	shelf_outline.set_on(false)
 	ui_selected = 0
 	
 func _on_stairs_area_entered(area: Area2D) -> void:
 	title_show_tween(game_start_label)
 	title_show_tween(game_start_panel)
+	stairs_outline.set_on(true)
 	ui_selected = 3
 
 func _on_stairs_area_exited(area: Area2D) -> void:
 	title_hide_tween(game_start_label)
 	title_hide_tween(game_start_panel)
+	stairs_outline.set_on(false)
 	ui_selected = 0
 
 
@@ -207,3 +221,52 @@ func _on_skin_apply_button_pressed() -> void:
 	tuto_label_show()
 	Global.skin_change_finish()
 	
+
+
+## ---------- 시작 아이템 화살표 움직임 ----------
+## 가만히 있을 때: 바깥쪽으로 1픽셀(원본 그림 기준, 24배라 24px)씩 들썩
+## 마우스를 올리면: 바깥쪽으로 더 나가고 밝아짐. 크기는 안 바꿈 (픽셀이 깨지지 않게)
+const ARROW_PIXEL := 24.0
+var _arrow_base := {}
+var _arrow_tween := {}
+
+func _setup_arrows() -> void:
+	for b in [skin_left_button, skin_right_button]:
+		_arrow_base[b] = b.position
+		b.mouse_entered.connect(_arrow_hover.bind(b, true))
+		b.mouse_exited.connect(_arrow_hover.bind(b, false))
+		_arrow_idle(b)
+
+func _arrow_dir(b: Control) -> float:
+	return -1.0 if b == skin_left_button else 1.0
+
+func _arrow_new_tween(b: Control) -> Tween:
+	if _arrow_tween.has(b) and _arrow_tween[b]:
+		_arrow_tween[b].kill()
+	var t := b.create_tween()
+	_arrow_tween[b] = t
+	return t
+
+func _arrow_idle(b: Control) -> void:
+	var base: Vector2 = _arrow_base[b]
+	var t := _arrow_new_tween(b)
+	t.tween_property(b, "modulate", Color.WHITE, 0.1)
+	t.tween_property(b, "position:x", base.x, 0.1)
+	t.tween_callback(func():
+		var loop := _arrow_new_tween(b).set_loops()
+		loop.tween_property(b, "position:x", base.x + _arrow_dir(b) * ARROW_PIXEL, 0.4)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		loop.tween_property(b, "position:x", base.x, 0.4)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
+
+func _arrow_hover(b: Control, on: bool) -> void:
+	if not on:
+		_arrow_idle(b)
+		return
+	if b.disabled:
+		return
+	var base: Vector2 = _arrow_base[b]
+	var t := _arrow_new_tween(b)
+	t.tween_property(b, "position:x", base.x + _arrow_dir(b) * ARROW_PIXEL * 2.0, 0.15)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(b, "modulate", Color(1.3, 1.3, 1.3), 0.15)
