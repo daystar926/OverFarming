@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 	sa_9.text = str(Global.sa_total_tomato)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $"..".is_detail_opened:
+	if $"..".get("is_detail_opened"):  # 튜토리얼 복도처럼 Tab 창이 없는 곳에서도 쓰도록 get
 		return 
 	# 게임패드: L1 / R1 로 작물 슬롯 순환
 	if event.is_action_pressed("slot_prev"):

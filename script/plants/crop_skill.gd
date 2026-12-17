@@ -88,7 +88,10 @@ static func drops(plant: Node, crop: String) -> void:
 
 ## 수확물 n개 만들기. look: icon(그림 바꾸기) / tint(색) / scale(크기)
 static func spawn(plant: Node, crop: String, price_mult: float, look: Dictionary, n: int) -> void:
-	var parent: Node = plant.get_tree().current_scene.get_child(9)
+	# 수확물을 둘 곳: "crop_drop_parent" 그룹 노드(튜토리얼 복도), 없으면 게임 화면의 actual field (10번째 자식)
+	var parent: Node = plant.get_tree().get_first_node_in_group("crop_drop_parent")
+	if parent == null:
+		parent = plant.get_tree().current_scene.get_child(9)
 	var pos := Vector2(plant.grid_pos.x * 128 + 64, plant.grid_pos.y * 128 + 30)
 	for k in n:
 		var item: Node = ITEM_SCENES[crop].instantiate()
