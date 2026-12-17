@@ -62,6 +62,7 @@ func _spawn_plant(grid_pos: Vector2i, crop_id: int) -> Node:
 	for c in plant.get_children():
 		if c is Node2D:
 			c.position.y -= SORT_OFFSET
+	plant.add_child(RipeIndicator.new())  # 다 자라면 표시 (script/plants/ripe_indicator.gd)
 	plant.set("crop_id", crop_id)
 	plant.set("grid_pos", grid_pos)
 	# 아침 이슬(스킬 트리): 아침에 심은 작물은 +25%
