@@ -5,6 +5,7 @@ extends RefCounted
 ## - 줍기: 연속으로 주우면 소리가 점점 높아짐 (콤보), "+N G" 글자가 톡 커졌다 줄며 올라감,
 ##         동전이 화면 왼쪽 아래 골드 칸으로 날아가고, 도착하면 동전·골드 글자가 통통
 ## - 골드 숫자는 한 번에 안 바뀌고 빠르게 올라감 (ui_layer.gd gold_changed)
+## - 라운드 끝: 밭에 남은 수확물이 캐릭터에게 촤라락 빨려 들어감 (vacuum, ui_layer.gd round_check 가 부름)
 ## on = false 로 끄면 원래대로 (비교 캡처용)
 
 static var on := true
@@ -16,6 +17,12 @@ const COIN_FLY_SEC := 0.45
 const BIG_GOLD := 100            # 이 이상이면 "+N G" 글자를 금색으로
 const GOLD_COLOR := Color("ffd75e")
 const SOIL_COLORS := [Color("8a5a3c"), Color("b6e36a"), Color("6b4430")]  # 흙·풀 (밭 그림 색)
+
+const VACUUM_GAP := 0.03         # 수확물끼리 출발 간격 (가까운 것부터)
+const VACUUM_GAP_TOTAL := 0.9    # 출발 간격 합의 최대 (많으면 간격을 좁힘)
+const VACUUM_FLY_MIN := 0.35     # 날아가는 시간 (멀수록 길게)
+const VACUUM_FLY_MAX := 0.6
+const VACUUM_SWIRL := 0.35       # 휘는 정도 (거리 대비 옆으로 벌어짐)
 
 static var _combo := 0
 static var _last_ms := -100000
@@ -111,3 +118,57 @@ static func harvest_burst(plant: Node2D) -> void:
 	plant.get_parent().add_child.call_deferred(p)
 	p.ready.connect(func(): p.emitting = true)
 	p.finished.connect(p.queue_free)
+
+## 라운드 끝: 바닥에 남은 수확물을 모두 캐릭터에게 빨아들임. 다 먹을 때까지 걸리는 시간(초)을 돌려줌
+## 도착하면 원래 줍기(_on_area_entered)를 그대로 불러서 골드·소리·"+N G"·동전 날아가기가 같음
+static func vacuum(tree: SceneTree) -> float:
+	var catcher: Area2D = null   # 수확물을 줍는 캐릭터 영역
+	for n in tree.get_nodes_in_group("player"):
+		if n is Area2D and n.name == "item get collision":
+			catcher = n
+			break
+	if catcher == null:
+		return 0.0
+	var body := catcher.get_parent() as Node2D
+	var items: Array = []
+	for n in tree.get_nodes_in_group("dropped item"):
+		if n is Area2D and n.has_method("_on_area_entered") and not n.get("is_collected"):
+			items.append(n)
+	if items.is_empty():
+		return 0.0
+	# 가까운 것부터 차례로
+	var center := body.global_position
+	items.sort_custom(func(a, b): return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center))
+	var gap := minf(VACUUM_GAP, VACUUM_GAP_TOTAL / items.size())
+	var longest := 0.0
+	for i in items.size():
+		var item: Area2D = items[i]
+		for key in ["spawn_tween", "hover_tween"]:   # 퍼지기·둥실둥실 트윈이 위치를 덮어쓰지 않게
+			var tw = item.get_meta(key) if item.has_meta(key) else null
+			if tw is Tween and tw.is_valid():
+				tw.kill()
+		item.set_deferred("monitoring", false)   # 날아가는 길에 다른 것과 닿아 따로 줍히지 않게
+		var fall_check := item.get_node_or_null("Area2D")   # 밭 밖으로 떨어짐 판정도 끔
+		if fall_check:
+			fall_check.set_deferred("monitoring", false)
+		var from := item.global_position
+		var dist := from.distance_to(center)
+		var fly := lerpf(VACUUM_FLY_MIN, VACUUM_FLY_MAX, clampf(dist / 1500.0, 0.0, 1.0))
+		# 옆으로 살짝 휘며 빨려옴 (좌우 무작위)
+		var dir := (center - from).normalized() if dist > 1.0 else Vector2.UP
+		var side := Vector2(-dir.y, dir.x) * dist * VACUUM_SWIRL * (1.0 if randf() < 0.5 else -1.0)
+		var ctrl := from.lerp(center, 0.35) + side
+		var delay := gap * i
+		longest = maxf(longest, delay + fly)
+		var tween := item.create_tween()
+		tween.tween_interval(delay)
+		tween.tween_method(func(t: float):
+			var to: Vector2 = catcher.global_position + Vector2(0, -50)   # 캐릭터 몸 가운데
+			item.global_position = from.lerp(ctrl, t).lerp(ctrl.lerp(to, t), t)
+		, 0.0, 1.0, fly).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tween.tween_callback(func():
+			if is_instance_valid(catcher) and not item.get("is_collected"):
+				item._on_area_entered(catcher)
+		)
+	# 마지막 것이 골드를 주기까지 (줍기 연출 0.18초 뒤 지급)
+	return longest + 0.25

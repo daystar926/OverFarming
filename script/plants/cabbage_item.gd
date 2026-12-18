@@ -30,6 +30,7 @@ func hovering_tween():
 	var current_pst = $AnimatedSprite2D.position
 	var tween = create_tween()
 	tween.set_loops()
+	set_meta("hover_tween", tween)  # 라운드 끝 빨아들이기 때 멈춤 (PickupFeel.vacuum)
 	tween.tween_property($AnimatedSprite2D, "position", current_pst + Vector2(0, 15), 0.6)
 	tween.tween_interval(0.2)
 	tween.tween_property($AnimatedSprite2D, "position", current_pst, 0.6)

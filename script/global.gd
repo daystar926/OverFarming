@@ -584,6 +584,7 @@ func create_spawn_tween(node: Node, duration_min: float, duration_max: float) ->
 	tween.set_trans(Tween.TRANS_EXPO)
 	tween.tween_property(node, "position", target, randf_range(duration_min, duration_max))
 	tween.set_speed_scale(game_speed)  # 2배속이면 퍼지고 주울 수 있기까지도 2배 빠르게
+	node.set_meta("spawn_tween", tween)  # 라운드 끝 빨아들이기 때 멈춤 (PickupFeel.vacuum)
 	
 	scale_tween.tween_property(node, "scale", Vector2(2, 2), 0.3)\
 		.set_ease(Tween.EASE_IN)\

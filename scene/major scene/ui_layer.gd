@@ -70,6 +70,10 @@ func round_check():
 	time_modulate.fast_forward_to(Global.current_round, 23, 0)
 	
 	Global.time_stop()
+	# 밭에 남은 수확물이 캐릭터에게 빨려 들어감 (script/pickup_feel.gd). 다 먹을 때까지 기다린 뒤 목표 체크
+	var vacuum_sec := PickupFeel.vacuum(get_tree())
+	if vacuum_sec > 0.0:
+		await get_tree().create_timer(vacuum_sec).timeout
 	# 막 주운 수확물의 골드(줍기 연출 0.2초 뒤 지급)가 목표 체크에서 빠지지 않도록 잠깐 기다린다
 	await get_tree().create_timer(0.3).timeout
 	Global.round_clear_check()
